@@ -9,6 +9,16 @@ This skill owns repo-level scaffolding only. Use
 `initialize-crystal-porting-project` for upstream submodule bootstrap and
 `porting-to-crystal` for implementation work.
 
+## Parity roadmap context
+
+When this repo uses `plans/parity.md` (or a configured equivalent), inspect its
+size before reading it in full. Keep the live entrypoint within **200 lines /
+16,000 UTF-8 bytes**: handoff, next feature, gate counts and links. Move detailed
+checklists, references and history into linked pages before adding more content;
+preserve evidence, fix moved links and mark archived snapshots. Read only the
+pages needed for this task. Retrofit this rule into the repo's resume instructions
+when maintaining its plan; do not create a parity plan solely to use this skill.
+
 ## Workflow
 
 ### 1. Inspect before editing
@@ -77,6 +87,14 @@ For porting repos, also install `docs/resuming.md` from
 **Where we are** block). For a non-port repo, drop the parity-specific bullets
 and keep the resume/gates/definition-of-done structure.
 
+Keep the curated parity entrypoint within **200 lines / 16,000 UTF-8 bytes**.
+When retrofitting an oversized plan, preserve its live handoff and move detailed
+checklists, references and history into linked pages. Rebase links, label archived
+snapshots and update the repo's resume instructions so sessions open only the
+current area's detail. Check size with `wc -l -c <plan-path>` or the canonical
+parity skill's `scripts/check_parity_plan.py`; never discard history to meet the
+budget. The plan template links area checklists rather than growing inline phases.
+
 ### 2b. Template placeholders
 
 `templates.AGENTS.md` and `templates.resuming.md` use `{{TOKEN}}` placeholders.
@@ -97,7 +115,7 @@ project's values:
 | `{{PARITY_SKILL_DIR}}` | active canonical parity skill directory | `${HOME}/.agents/skills/crystal_forge/skills/cross-language-crystal-parity` |
 | `{{PARITY_PARSER}}` | parser mode used by the curated ledger | `regex` or `tree-sitter` |
 | `{{PARITY_PLAN}}` | curated plan path | `plans/parity.md` |
-| `{{PARITY_PLAN_DIR}}` | plan split directory | `plans` |
+| `{{PARITY_PLAN_DIR}}` | linked plan/detail directory | `plans/parity` |
 | `{{INVENTORY_DIR}}` | ledger directory | `plans/inventory` |
 | `{{LINT_COMMAND}}` / `{{TEST_COMMAND}}` / `{{INVENTORY_COMMAND}}` | real gates | `make lint` / `make test` / `make inventory` |
 | `{{INSTALL_HINT}}`, `{{UPDATE_HINT}}`, `{{FORMAT_HINT}}`, `{{LINT_HINT}}`, `{{TEST_HINT}}`, `{{CLEAN_HINT}}` | what each make target does | `shards install` |
@@ -171,6 +189,8 @@ Confirm all of the following:
    section, a **Definition of done**, and the commit message convention, and
    every path/command in them is real for this repo.
 7. No placeholder tokens (`{{...}}`) remain in `AGENTS.md`/`CLAUDE.md`.
-8. For a port, the inventory gate resolves to the active canonical parity skill
+8. If a parity roadmap exists, it fits the 200-line / 16,000-byte budget, its
+   moved links resolve, and resume instructions require selective reading.
+9. For a port, the inventory gate resolves to the active canonical parity skill
    scripts or forwarding wrappers. Its verified backend and manifest metadata
    match the parser policy recorded in the entrypoint.

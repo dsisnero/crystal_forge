@@ -7,6 +7,15 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ## [Unreleased]
 
+### Changed
+
+- All skills now keep existing parity roadmaps within 200 lines / 16,000 UTF-8
+  bytes and require selective reading of linked detail. Setup templates seed a
+  compact live index, with feature checklists and history in separate pages.
+- Parity inventory/bootstrap and project baseline checks reject oversized live
+  roadmaps without rewriting curated plans; repos without one are skipped by
+  inventory tooling.
+
 ## [1.12.5] - 2026-11-23
 
 ### Fixed

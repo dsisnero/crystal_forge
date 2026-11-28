@@ -2,6 +2,9 @@
 set -euo pipefail
 
 ROOT_DIR="${1:-$(pwd)}"
+
+SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+python3 "${SCRIPT_DIR}/check_parity_plan.py" "${ROOT_DIR}" --if-present
 SOURCE_PATH="${2:-${PORT_SOURCE_DIR:-}}"
 LANGUAGE="${3:-${PORT_LANGUAGE:-go}}"
 PARSER="${4:-${PORT_PARSER:-auto}}"
@@ -20,7 +23,6 @@ export PORT_PARSER="${PARSER}"
 export PORT_SCOPE_INCLUDE="${SCOPE_INCLUDE}"
 export PORT_SCOPE_EXCLUDE="${SCOPE_EXCLUDE}"
 
-SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "${SCRIPT_DIR}/port_path_lib.sh"
 if [[ "${PARSER}" != "regex" ]]; then
   if toolchain="$(python3 "${SCRIPT_DIR}/resolve_toolchain.py" --require-capability discover.tree-sitter)"; then

@@ -7,6 +7,16 @@ description: Initialize a Crystal porting repo with upstream source checkout, ba
 
 Use this skill to create the project baseline before real porting starts.
 
+## Parity roadmap context
+
+When this repo uses `plans/parity.md` (or a configured equivalent), inspect its
+size before reading it in full. Keep the live entrypoint within **200 lines /
+16,000 UTF-8 bytes**: handoff, next feature, gate counts and links. Move detailed
+checklists, references and history into linked pages before adding more content;
+preserve evidence, fix moved links and mark archived snapshots. Read only the
+pages needed for this task. Retrofit this rule into the repo's resume instructions
+when maintaining its plan; do not create a parity plan solely to use this skill.
+
 ## Inputs
 
 Collect the minimum missing facts:
@@ -75,7 +85,11 @@ Do not replace useful local content wholesale; merge with it.
 ./scripts/ensure_parity_plan.sh . <source_path> <language> auto 0
 ```
 
-This should establish `plans/inventory/*` from day one.
+This should establish `plans/inventory/*` from day one. Seed the curated
+`plans/parity.md` from the parity template if absent, with linked area checklists
+from `templates/parity_area.md`. Keep the entrypoint within 200 lines / 16,000
+UTF-8 bytes; record selective reading and splitting in the generated repo
+instructions. The baseline verifier checks this budget.
 
 ### 6. Verify setup
 

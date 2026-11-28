@@ -17,6 +17,16 @@ Read the bundled references only as needed:
 - `references/performance-patterns.md`
 - `references/alys.md`
 
+## Parity roadmap context
+
+When this repo uses `plans/parity.md` (or a configured equivalent), inspect its
+size before reading it in full. Keep the live entrypoint within **200 lines /
+16,000 UTF-8 bytes**: handoff, next feature, gate counts and links. Move detailed
+checklists, references and history into linked pages before adding more content;
+preserve evidence, fix moved links and mark archived snapshots. Read only the
+pages needed for this task. Retrofit this rule into the repo's resume instructions
+when maintaining its plan; do not create a parity plan solely to use this skill.
+
 ## Rules
 
 1. Identify the hot path before changing code.

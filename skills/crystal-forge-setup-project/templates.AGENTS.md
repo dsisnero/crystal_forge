@@ -72,7 +72,8 @@ of every session:
 
 1. Read `{{PARITY_PLAN}}` and use its **Where we are** block to find the current
    focus, the ordered "Next up" list, and per-area chunk status. Do not
-   re-derive state from git history.
+   re-derive state from git history. Follow only the current area's linked detail
+   and relevant references; do not load all history to resume.
 2. Skim `git log --oneline -10` and `git status` to confirm the working tree.
 3. Confirm the **Parity tooling** command uses the installed skill scripts
    and the ledger's parser mode, then run `{{LINT_COMMAND}}`,
@@ -92,9 +93,16 @@ See [docs/resuming.md](docs/resuming.md) for the full resume checklist.
   changes; never append across versions. Per-release history belongs in
   `{{INVENTORY_DIR}}/v<NN>_delta_triage.tsv` — one file per release, never
   edited afterwards.
-- If `{{PARITY_PLAN}}` grows too large, split it into `{{PARITY_PLAN_DIR}}/<area>.md`
-  files, link each from `{{PARITY_PLAN}}`, and mark each split file
-  complete/in-progress plus the file being worked on next.
+- Keep the live entrypoint within **200 lines / 16,000 UTF-8 bytes**; inspect
+  size before a full read and check `wc -l -c {{PARITY_PLAN}}` after updates.
+  It holds only the live handoff, next feature, gate counts and links.
+- Before crossing either limit, move detailed checklists, references and history
+  into linked files under `{{PARITY_PLAN_DIR}}/`. Preserve evidence and rebase
+  relative links/anchors. Mark each page's status and name the file/feature being
+  worked on next; archived counts and queues are snapshots, not current work.
+- Read only linked pages needed for the current task. Do not append long
+  completed-feature narratives back into the entrypoint. Retrofit this structure
+  when the existing plan is oversized; do not truncate it to meet the budget.
 
 ### Definition of done for every feature (required)
 

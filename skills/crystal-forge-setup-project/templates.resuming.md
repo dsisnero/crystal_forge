@@ -8,7 +8,8 @@ back to a known-good state.
 - `{{PARITY_PLAN}}` — start at the **Where we are** block. It names the current
   focus, the ordered "Next up" list, per-area chunk status, and any scoping
   notes or gotchas, plus the last commit and current gate results. Do not
-  re-derive state from git history.
+  re-derive state from git history. Inspect its size before a full read, then
+  follow only the current area checklist and references relevant to this task.
 - `{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_port_inventory.tsv` — the per-symbol
   ledger (status + `crystal_refs`), keyed to the baseline in its own leading
   `# baseline=` comment and re-based when the target release changes; the
@@ -63,11 +64,19 @@ the current phase). For each feature:
 
 ## If the plan is split
 
-When `{{PARITY_PLAN}}` grows too large it is split into
-`{{PARITY_PLAN_DIR}}/<area>.md` files. In that case every split file is linked
-from `{{PARITY_PLAN}}`, and `{{PARITY_PLAN}}` marks each file
-complete/in-progress and names the file being worked on plus the next
-file/phase to start.
+Keep `{{PARITY_PLAN}}` within **200 lines / 16,000 UTF-8 bytes**. It holds
+only the live handoff, next feature, gate counts and links; check with
+`wc -l -c {{PARITY_PLAN}}` after updates. Before either limit is crossed, move
+detailed checklists, references and feature history into linked pages under
+`{{PARITY_PLAN_DIR}}/`, preserving evidence and updating relative links/anchors.
+Mark each page's status and identify the file/feature being worked on next.
+Historical counts and next steps must be labeled archived snapshots.
+
+Read only the linked pages needed for the current feature; do not read every
+archive at resume time or append long completed-feature narratives back to the
+entrypoint. Retrofit this layout when an existing plan is oversized rather than
+deleting its history. The canonical parity size gate is
+`python3 "${PARITY_SKILL_DIR}/scripts/check_parity_plan.py" . --plan {{PARITY_PLAN}}`.
 
 ## Environment notes (optional)
 

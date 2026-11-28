@@ -6,6 +6,12 @@ concurrency, benchmarking, and dependency maintenance.
 Canonical skills live under [skills/](skills/). Each skill has a `SKILL.md`
 entrypoint and any scripts or references it needs.
 
+Every skill keeps an existing parity roadmap small: at most 200 lines / 16,000
+UTF-8 bytes for the live handoff, next feature, gates and links. Read only relevant
+linked checklists/references/history. Setup templates carry this into new and
+retrofitted repos; the parity tooling checks existing roadmap sizes. This does
+not create parity plans in repos that do not use them.
+
 ## Workspace Installation
 
 From this checkout:

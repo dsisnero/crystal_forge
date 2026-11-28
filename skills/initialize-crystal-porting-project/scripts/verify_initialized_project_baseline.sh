@@ -147,6 +147,14 @@ require_pattern "$RESUMING" '^#\s+.+$' "docs/resuming.md has top-level heading"
 require_pattern "$RESUMING" '(?i)where we are' "docs/resuming.md reads the 'Where we are' block"
 require_pattern "$RESUMING" '(?i)git status|git log' "docs/resuming.md checks the working tree"
 
+# The roadmap is the small resume entrypoint, not the full feature history.
+SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if python3 "${SCRIPT_DIR}/../../cross-language-crystal-parity/scripts/check_parity_plan.py" "${ROOT_DIR}"; then
+  pass "parity roadmap fits the live context budget"
+else
+  fail "parity roadmap is missing, unreadable or oversized; preserve detail in linked pages"
+fi
+
 if [[ "$failures" -eq 0 ]]; then
   echo "Baseline verification passed."
   exit 0

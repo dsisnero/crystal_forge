@@ -8,6 +8,16 @@ description: Orchestrate Bubble Tea Go-vs-Crystal parity work. Use when you need
 This skill is the router for Bubble Tea parity work. It decides the path; the
 companion skills own the detailed implementation.
 
+## Parity roadmap context
+
+When this repo uses `plans/parity.md` (or a configured equivalent), inspect its
+size before reading it in full. Keep the live entrypoint within **200 lines /
+16,000 UTF-8 bytes**: handoff, next feature, gate counts and links. Move detailed
+checklists, references and history into linked pages before adding more content;
+preserve evidence, fix moved links and mark archived snapshots. Read only the
+pages needed for this task. Retrofit this rule into the repo's resume instructions
+when maintaining its plan; do not create a parity plan solely to use this skill.
+
 ## Route first
 
 - Need fresh Go goldens: use `bubbletea-go-teatest-golden`.

@@ -16,6 +16,16 @@ inspect both when adopting a new native discovery vocabulary.
 Read `references/usage-guidelines.md` or `references/invariants.md` only when
 you need the extra detail.
 
+## Parity roadmap context
+
+When this repo uses `plans/parity.md` (or a configured equivalent), inspect its
+size before reading it in full. Keep the live entrypoint within **200 lines /
+16,000 UTF-8 bytes**: handoff, next feature, gate counts and links. Move detailed
+checklists, references and history into linked pages before adding more content;
+preserve evidence, fix moved links and mark archived snapshots. Read only the
+pages needed for this task. Retrofit this rule into the repo's resume instructions
+when maintaining its plan; do not create a parity plan solely to use this skill.
+
 ## Artifacts
 
 - Session entrypoint: `AGENTS.md` (often symlinked to `CLAUDE.md`) with a
@@ -40,9 +50,16 @@ state instead of leaving it in git history or chat:
 - Keep per-symbol detail in the ledger, not in the plan.
 - Refresh the block after every feature, before committing and before ending a
   session. A stale block is a broken resume path.
-- If the file grows too large, split areas into `plans/parity/<area>.md`, link
-  each from `plans/parity.md`, and name the file being worked on plus the next
-  one.
+- Enforce the 200-line / 16,000-byte entrypoint budget with
+  `python3 scripts/check_parity_plan.py <repo-root>` before and after updating
+  the plan. `PORT_PARITY_PLAN` or `--plan` selects a configured alternative.
+  The inventory wrapper checks existing roadmaps automatically; the gate never
+  creates, truncates or automatically splits a curated plan.
+- Keep detailed feature checklists, references, divergences and completed-feature
+  narratives in linked pages under `plans/parity/` (or the repo's established
+  layout), with status and the current/next file named in the live index.
+  Preserve evidence and update relative links/anchors when splitting. Mark
+  historical counts and queues as archived snapshots, not live instructions.
 - Repo-level rules (gates, definition of done, commit message) live in
   `AGENTS.md`; the plan links to them instead of restating them.
 
@@ -55,6 +72,7 @@ Use `templates/parity_plan.md` when the plan is new, and the
 - `scripts/generate_port_inventory.sh`
 - `scripts/generate_source_parity_manifest.sh`
 - `scripts/generate_test_parity_manifest.sh`
+- `scripts/check_parity_plan.py` (live roadmap size; no writes)
 - `scripts/check_port_inventory.sh`
 - `scripts/check_source_parity.sh`
 - `scripts/check_test_parity.sh`
@@ -223,13 +241,16 @@ For each feature:
 4. Make the smallest behavior change that turns the spec green.
 5. Keep looping until the whole feature is done.
 6. Update the affected inventory rows before closing the feature.
-7. Check the feature box in `plans/parity.md` and make sure it is marked complete.
+7. Mark the feature complete in its linked area checklist; refresh its summary
+   in `plans/parity.md` rather than appending a completed-feature narrative.
 8. Refresh the **Where we are** block (current focus, next up, last commit,
    gate results) so the next session can resume without reading git history.
 
-If `plans/parity.md` grows too large, move details into
-`plans/feature-<phase-or-id>.md` subplans and link them from `plans/parity.md`.
-Keep the current feature visible in the top-level plan.
+Check the roadmap size before committing. If it is already oversized, read its
+handoff and heading outline first, then split the relevant detail without losing
+prior evidence. Keep the current feature visible in the top-level index; follow
+only relevant links when resuming. This applies to existing repos as well as new
+ones; retrofit their `AGENTS.md` and `docs/resuming.md` with the same budget.
 
 Do not stop at helper-sized milestones if the top-level feature is still open.
 

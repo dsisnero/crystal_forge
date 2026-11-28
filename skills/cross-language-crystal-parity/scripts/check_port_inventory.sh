@@ -2,12 +2,14 @@
 set -euo pipefail
 
 ROOT_DIR="${1:-$(pwd)}"
+
+SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+python3 "${SCRIPT_DIR}/check_parity_plan.py" "${ROOT_DIR}" --if-present
 MANIFEST="${2:-}"
 SOURCE_PATH="${3:-${PORT_SOURCE_DIR:-}}"
 LANGUAGE="${4:-${PORT_LANGUAGE:-go}}"
 PARSER="${PORT_PARSER:-auto}"
 
-SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "${SCRIPT_DIR}/port_path_lib.sh"
 SOURCE_PATH="$(resolve_port_source_path "${ROOT_DIR}" "${SOURCE_PATH}")"
 
