@@ -9,6 +9,9 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ### Changed
 
+- Performance and benchmarking skills document the pinned macOS-compatible Alys
+  fork, verified trace conversion, sampling limits, and cold versus warmed runtime
+  attribution. Profile allocation churn separately from untraced timing runs.
 - All skills now keep existing parity roadmaps within 200 lines / 16,000 UTF-8
   bytes and require selective reading of linked detail. Setup templates seed a
   compact live index, with feature checklists and history in separate pages.

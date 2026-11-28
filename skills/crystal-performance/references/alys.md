@@ -1,211 +1,167 @@
-# Alys — Crystal Memory Usage Tracer
+# Alys — Crystal allocation tracing
 
-**Alys** is a Crystal memory usage tracer that tracks memory allocs,
-re-allocs, and frees for later analysis. It produces `.alys` binary trace
-files that can be converted to JSON, Google pprof, folded stacks, or
-flamegraphs.
+Alys records allocation, reallocation, and free events for conversion to JSON,
+pprof, or folded stacks. Use it to attribute allocation churn. Measure application
+latency and throughput separately with tracing disabled.
 
-**NOTE: Alys is alpha-quality software.** Expect rough edges.
+## Dependency and macOS compatibility
 
----
-
-## Installation
-
-1. Add the dependency to your `shard.yml`:
+Keep a working existing dependency pin. For current Crystal on macOS, the tested
+compatibility fork is:
 
 ```yaml
-dependencies:
+development_dependencies:
   alys:
-    git: https://git.sr.ht/~refi64/alys
+    github: dsisnero/alys
+    commit: f614736f127f807e94f6df375f9b411c67da3f91
 ```
 
-2. Run `shards install`
+Run `shards install` normally. This commit was verified on macOS arm64 with
+Crystal 1.22.3; its manifest requires Crystal >= 1.22.3. Linux runtime execution
+was not tested in that work. Keep the recorder and converter at the same commit;
+trace compatibility is version-sensitive.
 
-### libunwind (Linux performance)
+The upstream SourceHut v0.2.0 release fails on macOS because its libunwind probe
+returns status 1 outside Linux. After that is fixed, removed Crystal DWARF fields
+block compilation. The fork also fixes `enabled?`, bounded stacks, 32-bit source
+lines, permanent-write-error retry loops, concurrent event serialization, and
+exact byte-sampling boundaries. Do not describe skipping postinstall as a working
+profiler installation: it omits the converter and leaves recorder compatibility
+unfixed. Use `crystal-shard-lib-patch` when another shard repair is needed.
 
-On Linux, the default glibc unwind implementation is significantly slower
-than alternatives. Alys tries to use LLVM's libunwind if available.
-Install it:
+### LLVM libunwind on Linux
+
+On Linux, Alys can link LLVM's libunwind to reduce unwinding overhead. Follow the
+installed revision's README for the distribution-specific package or use
+`lib/alys/tools/build_libunwind.sh` when building it is appropriate. Verify with:
 
 ```bash
-# Any distro — build local copy
-lib/alys/tools/build_libunwind.sh
-
-# Fedora 36+
-sudo dnf install llvm-libunwind
-
-# Debian 12+
-LIBUNWIND_VERSION=$(apt-cache depends llvm | egrep -o 'llvm-[0-9]+' | cut -d- -f2)
-sudo apt install libunwind-$LIBUNWIND_VERSION
-
-# Alpine
-sudo apk add llvm-libunwind
+lib/alys/tools/detect_libunwind.sh
 ```
 
-Verify detection: `lib/alys/tools/detect_libunwind.sh`
+A successful non-Linux no-op does not prove that a particular unwinder was linked.
+The macOS fix does not require installing a separate Linux libunwind package.
 
----
+## Instrument the intended runtime phase
 
-## Setting Up Tracing
+Use a profiling entrypoint so the normal application does not load Alys by default:
 
 ```crystal
 require "alys"
+require "./application"
 
+# Optional warmup goes here when measuring only steady-state work.
 Alys.setup_from_env
+# Execute the workload being investigated.
 ```
 
-Enable tracing via environment variable:
+Configure and enable tracing before starting worker threads. Include lazy setup
+when startup is the question; run warmup before `setup_from_env` when only warmed
+matching or requests are the question. These are different measurements. Top-level
+initializers that run before `setup_from_env` are excluded; invoke application
+initialization explicitly after setup when it belongs in the trace.
+
+Build first, then trace the executable. This separates application allocations
+from Crystal compiler/macro work and preserves the exact binary for attribution:
 
 ```bash
-# Trace to a timestamped file (TIME.alys)
-ALYS_TRACING=file crystal myapp.cr
-
-# Trace to a custom file name
-ALYS_TRACING=file:myfile.alys ./myapp
+mkdir -p temp
+CRYSTAL_CACHE_DIR="${CRYSTAL_CACHE_DIR:-${TMPDIR:-/tmp}/crystal-alys-cache}" \
+  crystal build scripts/profile.cr -o temp/profile
+ALYS_TRACING=file:temp/profile.alys ALYS_BACKTRACE_TYPE=name \
+  ALYS_BACKTRACE_LIMIT=16 ALYS_SAMPLE_INTERVAL=bytes:65536 temp/profile
 ```
 
----
+Adapt the entrypoint, arguments, and compile flags to the real path. The interval
+and limit above are starting points, not fixed requirements. Set
+`ALYS_SAMPLE_INTERVAL=bytes:0` for every allocation only on a bounded workload;
+unsampled traces can produce large files and extreme write/unwind overhead.
+`ALYS_TRACING=file` chooses a timestamped filename instead of a custom path.
 
-## Converting Traces with `alys_converter`
+## Backtraces and symbols
 
-`.alys` files are in a custom binary format. Convert them using `alys_converter`:
+| Mode | Captured detail | Use |
+| --- | --- | --- |
+| `none` | No stack frames | Low-overhead event checks; sampled counts are still not complete counts. |
+| `addr` | Instruction addresses | Linux default; use `--symbolize` and the matching binary when supported. |
+| `name` | Function names | macOS default; works with PIE and is a useful first pass. |
+| `full` | Names, source files, lines | Targeted attribution with bounded stacks and sampling. |
 
-**JSON:**
+`ALYS_BACKTRACE_LIMIT=N` caps recorded frames. An unset limit permits all frames;
+zero means no frames in the fixed fork. Record the limit because truncated stacks
+may hide callers. Source file values may be basenames: confirm the shard revision,
+line, and surrounding stack before attributing a shared filename.
+
+Address-only postprocessing retains upstream's PIE limitations on macOS,
+including Apple Silicon. Use `name` or `full` there; do not promise that
+`--symbolize` will repair address-only traces. On supported platforms,
+`--symbolize=path/to/executable` requires `llvm-symbolizer` and the exact traced
+binary/debug symbols. Debug-friendly builds can make attribution practical;
+optimized and debug builds may have very different unwinding costs. Report which
+was used, and benchmark release performance with tracing disabled.
+
+## Convert and verify
+
+For a `name` or `full` trace, no external symbolizer is needed:
 
 ```bash
-bin/alys_converter --symbolize myprog myfile.alys            # → myfile.alys.json
-bin/alys_converter --symbolize myprog --indent myfile.alys    # formatted JSON
+bin/alys_converter temp/profile.alys temp/profile.json
+bin/alys_converter -f pprof temp/profile.alys temp/profile.pb.gz
+bin/alys_converter -f folded-stacks temp/profile.alys temp/profile.folded
 ```
 
-**pprof** (visualize with Google's pprof tool):
+For supported address symbolization, add `--symbolize=temp/profile`. Explicit
+output paths avoid guessing converter filename suffixes. The upstream converter
+also supports `-f inferno-flamegraph` when `inferno-flamegraph` is installed; that
+external rendering path was not part of the macOS compatibility validation.
 
-```bash
-bin/alys_converter --symbolize myprog -f pprof myfile.alys   # → myfile.pb.gz
-pprof -http localhost:8080 myfile.pb.gz
-```
+Verify that JSON parses and contains expected event kinds and useful frames.
+Check gzip integrity for pprof, and nonempty folded stacks when frames are expected.
+A converter exiting successfully on an empty trace is insufficient evidence.
+The pprof metrics are `alloc_objects`, `alloc_space`, `inuse_objects`, and
+`inuse_space`; with sampling they describe the captured trace, not automatically
+scaled process-wide totals or exact live heap/RSS.
 
-Four pprof sample indexes available:
+JSON is an array of events with `id`, `time`, `kind`, `addr`, and `size`.
+`kind` is `alloc`, `realloc`, or `free`. Allocation/reallocation events include
+`stack` entries with `ip`, `name`, `file`, and optional `line`; reallocations also
+have `prev_addr` and `prev_size`. Converted time is relative to the first raw
+trace event, not necessarily process launch. File/line detail depends on mode and
+available symbols.
 
-- `alloc_objects` — number of objects allocated
-- `alloc_space` (default) — bytes allocated over program lifetime
-- `inuse_objects` — objects alive at termination
-- `inuse_space` (default) — bytes alive at termination
+## Interpret evidence and choose the next experiment
 
-**Folded stacks** (for flamegraph tools):
+- Record the workload, exact build/run commands, shard/recorder revisions, tracing
+  phase, mode, interval, frame limit, and whether the run was cold or warmed.
+- Label sampled event counts as samples. Do not call them total allocations,
+  retained heap, or exact byte totals. Inclusive frame counts overlap; do not add
+  them or infer exclusive costs from them.
+- A function named `compile_dfa` can execute lazily inside a running application.
+  Determine the phase from the executable and call path, not the function name.
+  Runtime startup/first-use allocation is actionable even when later searches
+  reuse a cached DFA. Compiler-only work is a different issue.
+- When recording a requested shard allocation issue, name whether the evidence
+  concerns runtime initialization, repeated operations, or warmed matching. Do not
+  claim runtime impact from compiler-only allocations or claim a steady-state
+  regression from a cold trace.
+- Repeated scratch sets/stacks are candidates for reuse, not proven fixes. Preserve
+  ownership of interned state, look-around/match semantics, and independent worker
+  state. Validate correctness and measure allocations before/after separately.
+- Profiler elapsed time is not an application benchmark. Confirm any speedup with
+  the same workload, named baseline, and tracing disabled.
 
-```bash
-bin/alys_converter --symbolize myprog -f folded-stacks myfile.alys  # → myfile.folded
-```
+## Validation when changing Alys itself
 
-**Direct flamegraph** (requires [Inferno](https://github.com/jonhoo/inferno)):
-
-```bash
-bin/alys_converter --symbolize myprog -f inferno-flamegraph myfile.alys  # → myfile.svg
-bin/alys_converter -f inferno-flamegraph myfile.alys \
-  --inferno-opt flamechart --inferno-opt title=test
-```
-
-**Important:** `.alys` files are only compatible with an identical `alys_converter` version.
-
-### JSON Schema
-
-The JSON output is an array of event objects:
-
-```json
-{
-  "id": 29,
-  "time": 1.009839517,
-  "kind": "alloc",
-  "addr": 281471443894272,
-  "size": 96,
-  "stack": [
-    {
-      "ip": 4721576,
-      "line": 279,
-      "file": "/home/ryan/code/alys/src/alys.cr",
-      "name": "record_alloc"
-    }
-  ]
-}
-```
-
-- `id` — unique ID per allocation (links alloc/realloc/free events)
-- `time` — seconds since program start
-- `kind` — one of `alloc`, `realloc`, `free`
-- `addr` — memory address allocated or freed
-- `size` — bytes allocated
-- `realloc` events also have `prev_addr` and `prev_size`
-- `stack` — array of stack frames with `ip`, `file`, `line`, `name`
-
-Example analysis notebook: [Colab notebook](https://colab.research.google.com/drive/1KdJLRIAno837bc5gNZUU_gLM3OmhD32F?usp=sharing)
-
----
-
-## Backtrace Configuration
-
-Control backtrace detail via `ALYS_BACKTRACE_TYPE`:
-
-| Value | Backtrace Content | Speed | Notes |
-|-------|-------------------|-------|-------|
-| `none` | No backtrace | Fastest | Allocation counts only |
-| `addr` | Memory addresses only | Fast | Default on Linux; require `--symbolize` with `alys_converter` |
-| `name` | Function names (no files/lines) | Moderate | Default on macOS; supports PIE executables |
-| `full` | Names, files, line numbers | Very slow | Avoid on release builds |
-
-```bash
-ALYS_BACKTRACE_TYPE=none ./myapp
-ALYS_BACKTRACE_TYPE=name ./myapp
-ALYS_BACKTRACE_TYPE=full ./myapp
-```
-
-**Note:** When using `addr` or `name` modes, symbolize backtraces with:
-
-```bash
-bin/alys_converter --symbolize ./myapp myfile.alys
-```
-
-This requires `llvm-symbolizer` to be installed. Does **not** work on Apple Silicon (M1+) when PIE is enabled.
-
----
-
-## Performance Notes
-
-### Sampling Intervals
-
-Instead of recording every allocation, sample every N bytes:
-
-```bash
-ALYS_SAMPLE_INTERVAL=bytes:N ./myapp
-```
-
-### Release Builds Are Much Slower
-
-Release builds omit the frame pointer, making backtrace creation
-significantly slower. Debug builds are recommended for profiling.
-
-### Benchmark Results (Lucky website crawl)
-
-| Build   | Tracing | Backtrace Type | Backtrace Limit | Time   |
-|---------|---------|----------------|-----------------|--------|
-| debug   | N       | N/A            | N/A             | 1.2s   |
-| debug   | Y       | none           | N/A             | 2.7s   |
-| debug   | Y       | addr           | 5               | 7s     |
-| debug   | Y       | addr           | unlimited       | 23s    |
-| debug   | Y       | name           | 5               | 9s     |
-| debug   | Y       | name           | unlimited       | 33s    |
-| debug   | Y       | full           | 5               | 1m8s   |
-| debug   | Y       | full           | unlimited       | 8m47s  |
-| release | N       | N/A            | N/A             | 0.9s   |
-| release | Y       | none           | N/A             | 2.2s   |
-| release | Y       | addr           | unlimited       | 1m21s  |
-| release | Y       | full           | 5               | 8m4s   |
-
-**Key takeaway:** Use `ALYS_BACKTRACE_TYPE=name` with a backtrace limit
-for the best detail-to-speed tradeoff on release builds.
-
----
+Use the shard patch workflow and retain a failing-before reproduction. The tested
+fork has `crystal spec`, `sh tools/test_detect_libunwind.sh`, and
+`python3 tools/test_tracing.py`. The integration test builds a real recorder and
+converter, exercises all backtrace modes, JSON/pprof/folded output, limits 0/1/2,
+source lines above 65,535, concurrent alloc/realloc/free events, exact sampling,
+and fail-fast invalid writes. The invalid-write case deliberately aborts a child.
+Verify normal host installation and trace a real host workload too; compiling an
+unused `require "alys"` alone does not exercise the GC hooks or conversion.
 
 ## References
 
-- [Alys on sourcehut](https://sr.ht/~refi64/alys/)
-- [Alys git repository](https://git.sr.ht/~refi64/alys)
+- [Verified compatibility commit](https://github.com/dsisnero/alys/commit/f614736f127f807e94f6df375f9b411c67da3f91)
+- [Upstream SourceHut repository](https://git.sr.ht/~refi64/alys)

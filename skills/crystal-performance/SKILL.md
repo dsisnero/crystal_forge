@@ -15,7 +15,7 @@ Read the bundled references only as needed:
 
 - `references/profiling-tools.md`
 - `references/performance-patterns.md`
-- `references/alys.md`
+- `references/alys.md` — allocation tracing, verified macOS setup, sampling, and phase attribution.
 
 ## Parity roadmap context
 
@@ -198,4 +198,8 @@ Report:
 ## Notes
 
 - Use `alys` only when allocation tracing is the actual question.
-- If `alys` is not already present in `shard.yml`, ask before adding it.
+- If adding `alys` is not already authorized, confirm before adding a development dependency.
+- Separate runtime initialization from warmed work. A lazy DFA build inside the
+  executable is runtime allocation, even though its method is named `compile_dfa`.
+- Use sampled traces for attribution, and tracing-disabled runs for performance
+  comparisons; sampled events are not total allocation or live-heap counts.

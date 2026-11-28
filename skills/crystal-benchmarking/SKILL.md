@@ -114,6 +114,16 @@ Use generated local fixtures where possible:
 - stable names
 - no network
 
+## Allocation attribution with Alys
+
+For setup, macOS compatibility, sampling, and converter checks, read
+[`crystal-performance/references/alys.md`](../crystal-performance/references/alys.md).
+Keep tracing separate from timing: compare performance with Alys disabled and
+label sampled event counts as samples. Profile cold initialization and warmed
+operations separately. A lazy DFA build inside a compiled executable is runtime
+startup work; compiler/macro allocations do not establish application-runtime
+cost. Inclusive stack counts overlap and are not exact heap measurements.
+
 ## Concurrency-specific guidance
 
 ### File I/O
