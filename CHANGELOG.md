@@ -7,6 +7,8 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-11-28
+
 ### Changed
 
 - Performance and benchmarking skills document the pinned macOS-compatible Alys
