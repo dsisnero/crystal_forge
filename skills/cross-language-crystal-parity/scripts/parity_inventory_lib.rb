@@ -21,7 +21,8 @@ module ParityInventory
     'rust' => Set.new(%w[const struct enum trait type func function method test class interface]),
     'crystal' => Set.new(%w[class module struct enum const func method test]),
     'java' => Set.new(%w[class interface enum record const ctor func method test]),
-    'ruby' => Set.new(%w[class module const func method test]),
+    # Native Chiasmus represents Ruby modules as interface declarations.
+    'ruby' => Set.new(%w[class module interface const func method test]),
     'typescript' => Set.new(%w[class const function interface method test type]),
     'csharp' => Set.new(%w[class interface enum record const ctor func method test]),
     'python' => Set.new(%w[class const function method test])
