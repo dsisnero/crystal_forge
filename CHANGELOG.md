@@ -7,6 +7,15 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-12-01
+
+### Fixed
+
+- Ruby parity inventories retain native Chiasmus `interface` declarations for
+  modules alongside historical Ruby kinds. This prevents module declarations
+  from being silently filtered out without changing existing regex ledger IDs
+  or scope. Parser migration remains a separate review.
+
 ## [1.13.0] - 2026-11-28
 
 ### Changed
