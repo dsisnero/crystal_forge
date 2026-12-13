@@ -7,6 +7,29 @@ description: Initialize a Crystal porting repo with upstream source checkout, ba
 
 Use this skill to create the project baseline before real porting starts.
 
+## Choose the parity workflow
+
+Use the installed [`porting-parity` skill](https://github.com/dsisnero/porting/tree/main/skills/porting-parity)
+for a new supported port, an existing `porting.json` project, or an explicit
+adoption. Follow it for discovery, baseline, inventory, audit, reconciliation,
+vendor drift review, planning, and completion. The `porting` CLI emits versioned
+JSON. Its SQLite project store is the live ledger, and the JSON manifest is the
+seed and reviewable export.
+
+Read and follow the installed skill when the task needs those operations. If it
+is required and absent, ask the user to install it for the active agent and
+scope, or provide the path to an existing installation. For Codex user scope:
+
+```bash
+gh skill install dsisnero/porting porting-parity --agent codex --scope user
+```
+
+Keep the configured TSV workflow for a legacy repo until adoption is requested
+and the project has the required CLI capabilities and grammar. For a repo whose
+language is unsupported by its Porting bundle, keep using its supported parity
+workflow. Use existing installed Forge scripts for TSV compatibility and never
+copy them into a new Porting project.
+
 ## Parity roadmap context
 
 When this repo uses `plans/parity.md` (or a configured equivalent), inspect its
@@ -79,17 +102,18 @@ commands and paths are real.
 
 Do not replace useful local content wholesale; merge with it.
 
-### 5. Bootstrap the parity plan
+### 5. Bootstrap parity tracking
 
-```bash
-./scripts/ensure_parity_plan.sh . <source_path> <language> auto 0
-```
+For a new supported port or an explicit adoption, follow `porting-parity`
+to configure `porting.json`, generate a JSON baseline, seed the SQLite project
+store, and run the adoption gates. Use the skill's documented import to carry
+reviewed decisions from an existing TSV ledger.
 
-This should establish `plans/inventory/*` from day one. Seed the curated
-`plans/parity.md` from the parity template if absent, with linked area checklists
-from `templates/parity_area.md`. Keep the entrypoint within 200 lines / 16,000
-UTF-8 bytes; record selective reading and splitting in the generated repo
-instructions. The baseline verifier checks this budget.
+For a repo staying with its existing TSV workflow, use the installed
+`cross-language-crystal-parity` skill's bootstrap and project gates. Keep a
+curated `plans/parity.md` handoff with linked area checklists. Keep the entrypoint
+within 200 lines / 16,000 UTF-8 bytes and record selective reading in the
+resume instructions.
 
 ### 6. Verify setup
 
@@ -107,12 +131,13 @@ Initialization is complete when:
 2. baseline quality gates are present
 3. README and the `AGENTS.md`/`CLAUDE.md` entrypoint document the source of truth
    and the resume workflow, and `docs/resuming.md` exists
-4. `plans/inventory/*` exists and `plans/parity.md` opens with a **Where we are**
-   block (see `cross-language-crystal-parity/templates/parity_plan.md`)
+4. the configured inventory and its gates work, and `plans/parity.md` opens
+   with a **Where we are** block (see the Forge parity plan template)
 5. the baseline verifier passes
 
 ## Route next
 
 - implementation work: `porting-to-crystal`
-- inventory and drift checks: `cross-language-crystal-parity`
+- Porting inventory, audit, and drift review: `porting-parity`
+- existing TSV gates: `cross-language-crystal-parity`
 - dependency selection: `find-crystal-shards`

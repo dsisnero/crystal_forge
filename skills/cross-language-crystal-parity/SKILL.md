@@ -16,6 +16,29 @@ inspect both when adopting a new native discovery vocabulary.
 Read `references/usage-guidelines.md` or `references/invariants.md` only when
 you need the extra detail.
 
+## Choose the parity workflow
+
+Use the installed [`porting-parity` skill](https://github.com/dsisnero/porting/tree/main/skills/porting-parity)
+for a new supported port, an existing `porting.json` project, or an explicit
+adoption. Follow it for discovery, baseline, inventory, audit, reconciliation,
+vendor drift review, planning, and completion. The `porting` CLI emits versioned
+JSON. Its SQLite project store is the live ledger, and the JSON manifest is the
+seed and reviewable export.
+
+Read and follow the installed skill when the task needs those operations. If it
+is required and absent, ask the user to install it for the active agent and
+scope, or provide the path to an existing installation. For Codex user scope:
+
+```bash
+gh skill install dsisnero/porting porting-parity --agent codex --scope user
+```
+
+Keep the configured TSV workflow for a legacy repo until adoption is requested
+and the project has the required CLI capabilities and grammar. For a repo whose
+language is unsupported by its Porting bundle, keep using its supported parity
+workflow. Use existing installed Forge scripts for TSV compatibility and never
+copy them into a new Porting project.
+
 ## Parity roadmap context
 
 When this repo uses `plans/parity.md` (or a configured equivalent), inspect its
@@ -26,7 +49,7 @@ preserve evidence, fix moved links and mark archived snapshots. Read only the
 pages needed for this task. Retrofit this rule into the repo's resume instructions
 when maintaining its plan; do not create a parity plan solely to use this skill.
 
-## Artifacts
+## Legacy TSV artifacts
 
 - Session entrypoint: `AGENTS.md` (often symlinked to `CLAUDE.md`) with a
   **How to resume** block that points at `plans/parity.md`
@@ -66,7 +89,7 @@ state instead of leaving it in git history or chat:
 Use `templates/parity_plan.md` when the plan is new, and the
 `crystal-forge-setup-project` templates for `AGENTS.md` and `docs/resuming.md`.
 
-## Core scripts
+## Legacy TSV scripts
 
 - `scripts/ensure_parity_plan.sh`
 - `scripts/generate_port_inventory.sh`
@@ -87,7 +110,8 @@ The Python tools resolve `chiasmus-discover` / `chiasmus-facts` through
 
 ## Explicit standalone porting workflow
 
-Use `scripts/porting_workflow.py` for projects with an explicit version 1
+For an existing local Chiasmus toolchain integration, use
+`scripts/porting_workflow.py` for projects with an explicit version 1
 Chiasmus Porting configuration. Inspect the selected binary's capabilities and
 pass the configuration and any command request explicitly.
 

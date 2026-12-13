@@ -27,7 +27,20 @@ Replaced files are backed up in a temporary directory. Existing local binary
 bundles are left untouched. After editing a source `SKILL.md`, run sync again;
 resource edits are visible immediately through the links.
 
-## Chiasmus Toolchain
+## Porting parity
+
+For new supported ports, repositories with `porting.json`, and explicit TSV
+adoptions, use the [Porting parity skill](https://github.com/dsisnero/porting/tree/main/skills/porting-parity)
+for discovery, inventory, reconciliation, drift, and completion. The installed
+skill uses the versioned `porting` CLI with a SQLite project store and an
+exportable JSON manifest. If the task requires the skill and it is absent,
+install it for the active agent. For Codex user scope:
+
+```bash
+gh skill install dsisnero/porting porting-parity --agent codex --scope user
+```
+
+## Chiasmus toolchain for existing TSV workflows
 
 The parity skill resolves one complete Chiasmus release into a verified cache.
 To install explicitly:

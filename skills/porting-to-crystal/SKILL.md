@@ -8,6 +8,29 @@ description: Port behavior from Go, Rust, and similar upstreams into Crystal whi
 Use this as the default implementation loop for behavior-faithful Crystal
 ports.
 
+## Choose the parity workflow
+
+Use the installed [`porting-parity` skill](https://github.com/dsisnero/porting/tree/main/skills/porting-parity)
+for a new supported port, an existing `porting.json` project, or an explicit
+adoption. Follow it for discovery, baseline, inventory, audit, reconciliation,
+vendor drift review, planning, and completion. The `porting` CLI emits versioned
+JSON. Its SQLite project store is the live ledger, and the JSON manifest is the
+seed and reviewable export.
+
+Read and follow the installed skill when the task needs those operations. If it
+is required and absent, ask the user to install it for the active agent and
+scope, or provide the path to an existing installation. For Codex user scope:
+
+```bash
+gh skill install dsisnero/porting porting-parity --agent codex --scope user
+```
+
+Keep the configured TSV workflow for a legacy repo until adoption is requested
+and the project has the required CLI capabilities and grammar. For a repo whose
+language is unsupported by its Porting bundle, keep using its supported parity
+workflow. Use existing installed Forge scripts for TSV compatibility and never
+copy them into a new Porting project.
+
 ## Parity roadmap context
 
 When this repo uses `plans/parity.md` (or a configured equivalent), inspect its
@@ -22,8 +45,9 @@ when maintaining its plan; do not create a parity plan solely to use this skill.
 
 - Missing repo baseline or source checkout:
   `initialize-crystal-porting-project`
-- Need parity manifests or drift checks:
-  `cross-language-crystal-parity`
+- Need inventory, reconciliation, or drift checks for a supported Porting
+  project: `porting-parity`
+- Need to maintain an existing TSV ledger: `cross-language-crystal-parity`
 - Need dependency selection:
   `find-crystal-shards`
 - Need to patch installed shard code under `lib/`:
@@ -57,7 +81,7 @@ Before implementation:
 
 1. Confirm the source-of-truth checkout exists and is pinned.
 2. Confirm repo scaffolding is in place.
-3. Confirm parity planning exists under `plans/inventory/`.
+3. Confirm the configured parity workflow and find its current ledger.
 4. If upstream location is still ambiguous, stop and resolve it first.
 
 ## Porting loop
@@ -84,10 +108,12 @@ actual upstream repository that owns the source under `vendor/`.
 
 ### 2. Work from the parity inventory
 
-Use `cross-language-crystal-parity` to keep `plans/parity.md` and
-`plans/inventory/*` current. Do not treat parity tracking as optional notes.
+For a Porting project, read the inventory and worklist through the CLI and
+record reviewed changes in the store. Keep the feature roadmap current where
+the repo uses one. For a legacy TSV project, follow
+`cross-language-crystal-parity` to maintain the repo’s existing plan and ledger.
 
-When the repo has a generated parity bundle, use it with the right priority:
+When a legacy repo has a generated parity bundle, use these priorities:
 
 - `parity.tsv`, `completion_status.tsv`, and `completion_incomplete.tsv` are
   the main signals for what is still missing, drifting, or untested.
@@ -138,18 +164,10 @@ ameba src spec
 crystal spec
 ```
 
-For inventory drift and adversarial verification, use the canonical scripts from
-`cross-language-crystal-parity`.
-
-When the repo supports it, also keep the completion flow reproducible:
-
-- prefer invoking the bundled parity scripts from the installed
-  `cross-language-crystal-parity` skill directory so the workflow stays on the
-  current skill version
-- copy or refresh repo-local wrappers only when you intentionally want the repo
-  to own and maintain its own parity script fork
-- verify that in-memory completion evaluation and written
-  `completion_status.tsv` / `completion_incomplete.tsv` artifacts agree
+For a Porting project, follow `porting-parity` for audit, reconciliation,
+verification evidence, completion, and export. For an existing TSV project,
+run its configured gates through the installed `cross-language-crystal-parity`
+scripts and check that completion results agree with the generated artifacts.
 
 ## Completion
 

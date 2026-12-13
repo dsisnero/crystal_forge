@@ -9,6 +9,29 @@ This skill owns repo-level scaffolding only. Use
 `initialize-crystal-porting-project` for upstream submodule bootstrap and
 `porting-to-crystal` for implementation work.
 
+## Choose the parity workflow
+
+Use the installed [`porting-parity` skill](https://github.com/dsisnero/porting/tree/main/skills/porting-parity)
+for a new supported port, an existing `porting.json` project, or an explicit
+adoption. Follow it for discovery, baseline, inventory, audit, reconciliation,
+vendor drift review, planning, and completion. The `porting` CLI emits versioned
+JSON. Its SQLite project store is the live ledger, and the JSON manifest is the
+seed and reviewable export.
+
+Read and follow the installed skill when the task needs those operations. If it
+is required and absent, ask the user to install it for the active agent and
+scope, or provide the path to an existing installation. For Codex user scope:
+
+```bash
+gh skill install dsisnero/porting porting-parity --agent codex --scope user
+```
+
+Keep the configured TSV workflow for a legacy repo until adoption is requested
+and the project has the required CLI capabilities and grammar. For a repo whose
+language is unsupported by its Porting bundle, keep using its supported parity
+workflow. Use existing installed Forge scripts for TSV compatibility and never
+copy them into a new Porting project.
+
 ## Parity roadmap context
 
 When this repo uses `plans/parity.md` (or a configured equivalent), inspect its
@@ -75,17 +98,18 @@ state without reading git history:
   plan refresh, and divergence-documentation requirements;
 - the commit message convention (`port: <feature>` plus bullets and the pin).
 
-For porting repos, add the **Parity tooling** section from the template.
-Identify the active installed cross-language parity skill directory, select
-the parser mode that produced the curated ledger, and verify that the inventory
-gate calls current canonical scripts rather than copied Ruby helpers. Keep the
-corresponding preflight in `docs/resuming.md`.
+For a Porting project, adapt the templates so **Parity tooling** in
+`AGENTS.md` and the preflight in `docs/resuming.md` follow `porting-parity`.
+Use the installed skill's resolver and the project's `porting.json`. Record the
+CLI capabilities, inventory, audit, and reconciliation gates that the project
+uses. Replace the template's TSV commands, artifact paths, and parser checks
+with the JSON baseline and SQLite store workflow.
 
-For porting repos, also install `docs/resuming.md` from
-`templates.resuming.md` and track the plan with
-`cross-language-crystal-parity` (its `templates/parity_plan.md` provides the
-**Where we are** block). For a non-port repo, drop the parity-specific bullets
-and keep the resume/gates/definition-of-done structure.
+For an existing TSV project, use the template's legacy **Parity tooling**
+section with the installed `cross-language-crystal-parity` scripts and the
+parser mode that produced its ledger. Apply the resume template to porting
+repos and use the existing roadmap format. For a non-port repo, retain only the
+general resume steps, gates, and definition of done.
 
 Keep the curated parity entrypoint within **200 lines / 16,000 UTF-8 bytes**.
 When retrofitting an oversized plan, preserve its live handoff and move detailed
@@ -191,6 +215,6 @@ Confirm all of the following:
 7. No placeholder tokens (`{{...}}`) remain in `AGENTS.md`/`CLAUDE.md`.
 8. If a parity roadmap exists, it fits the 200-line / 16,000-byte budget, its
    moved links resolve, and resume instructions require selective reading.
-9. For a port, the inventory gate resolves to the active canonical parity skill
-   scripts or forwarding wrappers. Its verified backend and manifest metadata
-   match the parser policy recorded in the entrypoint.
+9. For a Porting project, the gates use the versioned CLI and the configured
+   store and export paths. For a legacy TSV project, the inventory gate uses
+   installed scripts or forwarding wrappers and verifies the configured parser.
