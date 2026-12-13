@@ -19,6 +19,7 @@ import zipfile
 
 RELEASES_URL = "https://api.github.com/repos/dsisnero/chiasmus.cr/releases?per_page=100"
 TOOLS = ("discover", "facts", "parity", "plan", "complete")
+PORTING_CAPABILITY = "porting.cli-v1"
 GRAMMARS = ("java", "go", "crystal")
 PLATFORMS = {
     "darwin": ("macOS", "dylib", ""),
@@ -147,10 +148,19 @@ def verify_toolchain(root: Path, platform: str, capabilities: list[str]) -> dict
     offered = manifest.get("capabilities")
     if not isinstance(offered, dict):
         raise ResolutionError("toolchain capabilities missing")
+    if not all(isinstance(names, list) and all(isinstance(name, str) for name in names)
+               for names in offered.values()):
+        raise ResolutionError("toolchain capabilities must map tools to string arrays")
     for required_capability in capabilities:
         tool, separator, name = required_capability.partition(".")
         if not separator or name not in offered.get(tool, []):
             raise ResolutionError(f"missing capability: {required_capability}")
+        if required_capability == PORTING_CAPABILITY:
+            filename = f"chiasmus-porting{executable}"
+            if filename not in actual:
+                raise ResolutionError(f"missing toolchain files: {filename}")
+            if not executable and not os.access(actual[filename], os.X_OK):
+                raise ResolutionError(f"toolchain CLI is not executable: {actual[filename]}")
     return manifest
 
 
@@ -282,7 +292,10 @@ def install_release(cache: Path, platform: str, release: dict, asset: dict, capa
 
 
 def resolve(args: argparse.Namespace) -> Path:
-    for name in ("CHIASMUS_DISCOVER_BIN", "CHIASMUS_FACTS_BIN", "CHIASMUS_PARITY_BIN", "CHIASMUS_PLAN_BIN", "CHIASMUS_COMPLETE_BIN"):
+    overrides = [f"CHIASMUS_{tool.upper()}_BIN" for tool in TOOLS]
+    if PORTING_CAPABILITY in args.require_capability:
+        overrides.append("CHIASMUS_PORTING_BIN")
+    for name in overrides:
         if os.environ.get(name):
             raise ResolutionError(f"individual binary override {name} is not allowed; use a whole toolchain")
     platform = args.platform or host_platform()

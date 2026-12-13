@@ -295,6 +295,110 @@ class ResolveToolchainTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("verified-completion", result.stdout)
 
+    def test_porting_wrapper_forwards_arguments_output_and_status(self) -> None:
+        stage = self.make_porting_toolchain()
+        args = ["inventory", "--config", "project path/config.json", "--request", "request.json", ""]
+        result = self.run_porting(stage, *args)
+        self.assertEqual(result.returncode, 42, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [f"<{arg}>" for arg in args])
+        self.assertEqual(result.stderr, "from porting\n")
+        self.assertFalse(self.cache.exists())
+
+    def test_porting_wrapper_rejects_invalid_manifest_tool_or_override(self) -> None:
+        stage = self.make_porting_toolchain()
+        binary = stage / "chiasmus-porting"
+        manifest_path = stage / "toolchain-manifest.json"
+        original = json.loads(manifest_path.read_text())
+        for field, value, error in (
+            ("manifest_version", 2, "unsupported toolchain manifest version"),
+            ("platform", "windows-x86_64", "toolchain platform mismatch"),
+            ("capabilities", {}, "missing capability: porting.cli-v1"),
+            ("capabilities", [], "toolchain capabilities missing"),
+            ("capabilities", {"porting": None}, "must map tools to string arrays"),
+            ("capabilities", {"porting": "cli-v1"}, "must map tools to string arrays"),
+            ("capabilities", {"porting": {"cli-v1": True}}, "must map tools to string arrays"),
+            ("capabilities", {"porting": ["cli-v1", 42]}, "must map tools to string arrays"),
+            ("capabilities", {"porting": ["cli-v1"], "discover": 42}, "must map tools to string arrays"),
+        ):
+            with self.subTest(field=field, value=value):
+                manifest_path.write_text(json.dumps({**original, field: value}))
+                self.assert_porting_rejected(self.run_porting(stage), error)
+        manifest_path.write_text(json.dumps(original))
+        self.assert_porting_rejected(
+            self.run_porting(stage, env={"CHIASMUS_PORTING_BIN": str(binary)}),
+            "individual binary override CHIASMUS_PORTING_BIN",
+        )
+        self.assert_porting_rejected(
+            self.run_porting(stage, env={"CHIASMUS_VERSION": "v9.9.9"}),
+            "a version pin can only be combined with its resolved cache directory",
+        )
+
+        binary.chmod(0o644)
+        self.assert_porting_rejected(self.run_porting(stage), "toolchain CLI is not executable")
+        binary.chmod(0o755)
+        with binary.open("ab") as stream:
+            stream.write(b"# tampered")
+        self.assert_porting_rejected(self.run_porting(stage), "toolchain checksum mismatch: chiasmus-porting")
+
+        # Make the manifest internally consistent, while falsely advertising a capability.
+        binary.unlink()
+        del original["files"]["chiasmus-porting"]
+        manifest_path.write_text(json.dumps(original))
+        self.assert_porting_rejected(self.run_porting(stage), "missing toolchain files: chiasmus-porting")
+        legacy = self.run_resolver(self.host_platform(), "discover.tree-sitter",
+                                   env={"CHIASMUS_TOOLCHAIN_DIR": str(stage)})
+        self.assertEqual(legacy.returncode, 0, legacy.stderr)
+        self.assertFalse(self.cache.exists())
+
+    def test_porting_requires_executable_for_selected_platform(self) -> None:
+        stage = self.make_porting_toolchain("windows-x86_64")
+        env = {"CHIASMUS_TOOLCHAIN_DIR": str(stage)}
+        result = self.run_resolver("windows-x86_64", "porting.cli-v1", env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        manifest_path = stage / "toolchain-manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        (stage / "chiasmus-porting.exe").rename(stage / "chiasmus-porting")
+        manifest["files"]["chiasmus-porting"] = manifest["files"].pop("chiasmus-porting.exe")
+        manifest_path.write_text(json.dumps(manifest))
+        result = self.run_resolver("windows-x86_64", "porting.cli-v1", env=env)
+        self.assert_porting_rejected(result, "missing toolchain files: chiasmus-porting.exe")
+
+    def assert_porting_rejected(self, result: subprocess.CompletedProcess[str], error: str) -> None:
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertIn(error, result.stderr)
+
+    def make_porting_toolchain(self, platform: str | None = None) -> Path:
+        platform = platform or self.host_platform()
+        self.make_release("v1.0.0", platform, {"discover.tree-sitter", "porting.cli-v1"})
+        stage = self.root / "stage-v1.0.0" / "chiasmus"
+        binary = stage / ("chiasmus-porting.exe" if platform.startswith("windows-") else "chiasmus-porting")
+        body = b"""#!/bin/sh
+for arg; do printf '<%s>\\n' "$arg"; done
+echo 'from porting' >&2
+exit 42
+"""
+        binary.write_bytes(body)
+        binary.chmod(0o755)
+        manifest_path = stage / "toolchain-manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        manifest["files"][binary.name] = {"sha256": hashlib.sha256(body).hexdigest(), "size": len(body)}
+        manifest_path.write_text(json.dumps(manifest))
+        return stage
+
+    def run_porting(self, stage: Path, *args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+        clean = {name: value for name, value in os.environ.items() if not name.startswith("CHIASMUS_")}
+        clean.update(CHIASMUS_TOOLCHAIN_DIR=str(stage), CHIASMUS_TOOLCHAIN_CACHE_DIR=str(self.cache))
+        clean.update(env or {})
+        return subprocess.run(
+            ["python3", str(SCRIPT.with_name("porting_workflow.py")), *args],
+            env=clean,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
     def write_index(self, releases: list[dict[str, object]]) -> None:
         self.index.write_text(json.dumps(releases), encoding="utf-8")
 

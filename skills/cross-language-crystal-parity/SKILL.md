@@ -85,6 +85,25 @@ Use `templates/parity_plan.md` when the plan is new, and the
 The Python tools resolve `chiasmus-discover` / `chiasmus-facts` through
 `resolve_toolchain.py` like the wrappers; `--discover-bin` / `--facts-bin` override.
 
+## Explicit standalone porting workflow
+
+Use `scripts/porting_workflow.py` for projects with an explicit version 1
+Chiasmus Porting configuration. Inspect the selected binary's capabilities and
+pass the configuration and any command request explicitly.
+
+```bash
+python3 scripts/porting_workflow.py capabilities
+python3 scripts/porting_workflow.py inventory --config /path/to/porting-project.json
+python3 scripts/porting_workflow.py plan --config /path/to/porting-project.json --request /path/to/plan-request.json
+```
+
+The wrapper resolves a complete toolchain with `porting.cli-v1` and forwards
+the command and every argument. Verification execution, mutable store
+enablement and reviewed migrations use explicit CLI inputs. Keep existing
+downstream regex inventories in place until migration is separately reviewed.
+See [toolchain resolution](references/toolchain-resolution.md) for local,
+offline and pinned toolchain selection.
+
 ## Parser mode
 
 All generators accept `auto`, `regex`, or `tree-sitter` via `--parser` or

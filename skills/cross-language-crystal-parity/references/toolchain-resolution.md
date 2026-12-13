@@ -1,8 +1,8 @@
 # Chiasmus toolchain resolution
 
 The parity skill selects one complete Chiasmus release for the host operating
-system and architecture. It uses the five CLIs and grammar libraries from that
-same archive. It does not use independent binary overrides, target-repository
+system and architecture. Its compatibility tools and grammar libraries come
+from the same archive. It does not use independent binary overrides, target-repository
 binaries, or previously bundled binaries.
 
 On each top-level invocation, `scripts/resolve_toolchain.py` queries the stable
@@ -53,3 +53,25 @@ reconciliation commands fail. Publish a release archive with a v1 manifest
 before relying on automatic installation. Regex mode remains available for
 lower-fidelity inventory generation. An offline cache can be older than the
 latest published release; reconnect to refresh it.
+
+## Standalone porting command
+
+`scripts/porting_workflow.py` requires the `porting.cli-v1` manifest capability
+and its hashed `chiasmus-porting` executable (`chiasmus-porting.exe` on
+Windows). Older releases remain eligible for the legacy wrappers.
+
+Before a compatible release is available, set `CHIASMUS_TOOLCHAIN_DIR` to an
+explicitly staged, complete bundle with its own manifest. The resolver checks
+the bundle in place. Keep local staging outside any existing release cache.
+
+```bash
+CHIASMUS_TOOLCHAIN_DIR=/path/to/staged-toolchain python3 scripts/porting_workflow.py capabilities
+CHIASMUS_TOOLCHAIN_DIR=/path/to/staged-toolchain python3 scripts/porting_workflow.py inventory --config /path/to/porting-project.json
+```
+
+Pass the project config with `--config` and a command request with `--request`
+when the command accepts one. The wrapper forwards CLI arguments and exit
+status. The selected build's `capabilities` command reports native discovery,
+typed extraction, SQLite, and process-verification support. Project
+configuration controls backend and store selection. Existing reconciliation and
+inventory scripts keep their parser settings.
