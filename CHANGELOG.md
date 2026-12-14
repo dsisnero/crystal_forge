@@ -7,6 +7,8 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-14
+
 ### Removed
 
 - The `cross-language-crystal-parity` skill is retired. Parity discovery,
