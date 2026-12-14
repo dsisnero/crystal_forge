@@ -26,11 +26,11 @@ scope, or provide the path to an existing installation. For Codex user scope:
 gh skill install dsisnero/porting porting-parity --agent codex --scope user
 ```
 
-Keep the configured TSV workflow for a legacy repo until adoption is requested
-and the project has the required CLI capabilities and grammar. For a repo whose
-language is unsupported by its Porting bundle, keep using its supported parity
-workflow. Use existing installed Forge scripts for TSV compatibility and never
-copy them into a new Porting project.
+A legacy TSV repo is adopted through `porting-parity`: seed the SQLite store
+from the reviewed ledger with the documented import, then run baseline, audit
+and reconciliation. Do not keep a second parity workflow alive; if the language
+is unsupported by the project's Porting bundle, keep the repo's existing ledger
+and gates untouched and say so instead of recreating tooling.
 
 ## Parity roadmap context
 
@@ -105,18 +105,18 @@ CLI capabilities, inventory, audit, and reconciliation gates that the project
 uses. Replace the template's TSV commands, artifact paths, and parser checks
 with the JSON baseline and SQLite store workflow.
 
-For an existing TSV project, use the template's legacy **Parity tooling**
-section with the installed `cross-language-crystal-parity` scripts and the
-parser mode that produced its ledger. Apply the resume template to porting
-repos and use the existing roadmap format. For a non-port repo, retain only the
+For an existing TSV project, keep its current ledger and gates while the
+reviewed `porting-parity` import replaces them; the templates describe the
+Porting workflow, so rewrite their **Parity tooling** section rather than
+reintroducing retired TSV scripts. Apply the resume template to porting repos
+and use the existing roadmap format. For a non-port repo, retain only the
 general resume steps, gates, and definition of done.
 
 Keep the curated parity entrypoint within **200 lines / 16,000 UTF-8 bytes**.
 When retrofitting an oversized plan, preserve its live handoff and move detailed
 checklists, references and history into linked pages. Rebase links, label archived
 snapshots and update the repo's resume instructions so sessions open only the
-current area's detail. Check size with `wc -l -c <plan-path>` or the canonical
-parity skill's `scripts/check_parity_plan.py`; never discard history to meet the
+current area's detail. Check size with `wc -l -c <plan-path>`; never discard history to meet the
 budget. The plan template links area checklists rather than growing inline phases.
 
 ### 2b. Template placeholders
@@ -136,12 +136,10 @@ project's values:
 | `{{UPSTREAM_COMMIT}}` | pinned commit SHA | `ef1fa157...` |
 | `{{VENDOR_PATH}}` | upstream checkout path | `vendor/arrow-rs` |
 | `{{SOURCE_LANGUAGE}}` | inventory language prefix | `rust` |
-| `{{PARITY_SKILL_DIR}}` | active canonical parity skill directory | `${HOME}/.agents/skills/crystal_forge/skills/cross-language-crystal-parity` |
-| `{{PARITY_PARSER}}` | parser mode used by the curated ledger | `regex` or `tree-sitter` |
 | `{{PARITY_PLAN}}` | curated plan path | `plans/parity.md` |
 | `{{PARITY_PLAN_DIR}}` | linked plan/detail directory | `plans/parity` |
 | `{{INVENTORY_DIR}}` | ledger directory | `plans/inventory` |
-| `{{LINT_COMMAND}}` / `{{TEST_COMMAND}}` / `{{INVENTORY_COMMAND}}` | real gates | `make lint` / `make test` / `make inventory` |
+| `{{LINT_COMMAND}}` / `{{TEST_COMMAND}}` / `{{INVENTORY_COMMAND}}` / `{{AUDIT_COMMAND}}` | real gates | `make lint` / `make test` / `make inventory` / `porting audit …` |
 | `{{INSTALL_HINT}}`, `{{UPDATE_HINT}}`, `{{FORMAT_HINT}}`, `{{LINT_HINT}}`, `{{TEST_HINT}}`, `{{CLEAN_HINT}}` | what each make target does | `shards install` |
 
 The `parity_plan.md` template also carries content placeholders
@@ -216,5 +214,5 @@ Confirm all of the following:
 8. If a parity roadmap exists, it fits the 200-line / 16,000-byte budget, its
    moved links resolve, and resume instructions require selective reading.
 9. For a Porting project, the gates use the versioned CLI and the configured
-   store and export paths. For a legacy TSV project, the inventory gate uses
-   installed scripts or forwarding wrappers and verifies the configured parser.
+   store and export paths. A legacy TSV project keeps its own gates until the
+   reviewed import; the entrypoint never routes work to a retired parity skill.

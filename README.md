@@ -40,19 +40,11 @@ install it for the active agent. For Codex user scope:
 gh skill install dsisnero/porting porting-parity --agent codex --scope user
 ```
 
-## Chiasmus toolchain for existing TSV workflows
-
-The parity skill resolves one complete Chiasmus release into a verified cache.
-To install explicitly:
-
-```bash
-bash skills/cross-language-crystal-parity/scripts/install_chiasmus_toolchain.sh
-```
-
-Use `--version <exact-tag>` to install a particular stable release and export
-`CHIASMUS_VERSION=<exact-tag>` to pin subsequent parity commands. See
-[toolchain resolution](skills/cross-language-crystal-parity/references/toolchain-resolution.md)
-for offline use, platform requirements, and manifest verification.
+This repository does not ship a parity skill of its own. The former
+`cross-language-crystal-parity` TSV workflow is retired: legacy TSV repositories
+are adopted by importing their reviewed decisions through `porting-parity`, and
+a repo whose language the Porting bundle does not support keeps its existing
+ledger and gates untouched.
 
 ## Verification
 
@@ -61,10 +53,6 @@ Requires Python 3 and Ruby. Markdown and shell linting additionally use
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -v
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s skills/cross-language-crystal-parity/tests -p 'test_*.py' -v
-ruby skills/cross-language-crystal-parity/tests/reconcile_parity_sidecars_test.rb
-CHIASMUS_TOOLCHAIN_OFFLINE=1 ruby skills/cross-language-crystal-parity/tests/go_native_kinds_test.rb
-ruby skills/cross-language-crystal-parity/tests/rust_native_kinds_test.rb
 python3 scripts/sync_workspace_skills.py --check
 rumdl check skills
 shellcheck -S warning skills/*/scripts/*.sh
@@ -74,15 +62,3 @@ git diff --check
 Crystal examples under `skills/crystal-concurrency/examples/` can be compiled
 and run separately with the Crystal toolchain. Release artifact smoke tests
 belong in `dsisnero/chiasmus.cr`.
-
-To exercise a real published toolchain through the skill wrappers, install the
-release first and run:
-
-```bash
-python3 scripts/verify_released_toolchain.py --version <exact-tag>
-python3 scripts/verify_released_toolchain.py --version <exact-tag> --offline
-```
-
-This checks strict tree-sitter preflight, Java-to-Crystal entity mappings, and
-method surfaces using explicit type-conversion rules. It requires the selected
-release's native runtime libraries and is separate from the offline fixture tests.

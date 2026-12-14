@@ -43,27 +43,26 @@ targets, and keep the placeholder names above out of the file.
 
 ## Parity tooling
 
-The active cross-language parity skill is `{{PARITY_SKILL_DIR}}`. Run its
-current `scripts/` directly; `{{INVENTORY_COMMAND}}` must invoke those scripts
-or a thin forwarding wrapper, never a copied parity implementation. Check the
-command's target when first adopting this skill or when inventory behavior
-changes. Updating the installed skill does not update copied repository scripts.
-
-The curated ledger uses `{{PARITY_PARSER}}` discovery vocabulary. Keep that
-mode for its regular gate until a reviewed manifest and ID migration changes
-it. Before relying on discovery, run:
+Parity runs through the [`porting-parity` skill](https://github.com/dsisnero/porting/tree/main/skills/porting-parity)
+and the versioned `porting` CLI. `porting.json` names the roots and the SQLite
+project store; the JSON manifest under `{{INVENTORY_DIR}}/` is the seed and the
+reviewable export. If the skill is required and absent, ask the user to install
+it for the active agent and scope:
 
 ```bash
-PARITY_SKILL_DIR="{{PARITY_SKILL_DIR}}"
-"${PARITY_SKILL_DIR}/scripts/verify_skill_install.sh" . {{SOURCE_LANGUAGE}} {{PARITY_PARSER}}
-PORT_PARSER={{PARITY_PARSER}} {{INVENTORY_COMMAND}}
+gh skill install dsisnero/porting porting-parity --agent codex --scope user
 ```
 
-Check `PARITY_DISCOVERY_BACKEND` in the gate output and, when manifests are
-regenerated, `backend` in their `.metadata.json` files. A requested parser mode or installed Ruby gem
-does not prove tree-sitter ran. A `regex` ledger may remain the authoritative
-gate while native discovery is evaluated separately. Chiasmus binary releases
-are resolved by the installed skill; they are distinct from the skill scripts.
+Gates:
+
+```bash
+{{INVENTORY_COMMAND}}
+{{AUDIT_COMMAND}}
+```
+
+Record the CLI capability list, the audit result and the store revision in the
+**Where we are** block. Never copy parity logic into this repository, and never
+run an older Forge parity workflow alongside it.
 
 ## Session continuity (read this first)
 

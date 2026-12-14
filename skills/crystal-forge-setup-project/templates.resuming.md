@@ -38,16 +38,15 @@ atomically. If the tree is dirty, finish or stash before starting.
 ```bash
 {{LINT_COMMAND}}
 {{TEST_COMMAND}}
-PARITY_SKILL_DIR="{{PARITY_SKILL_DIR}}"
-"${PARITY_SKILL_DIR}/scripts/verify_skill_install.sh" . {{SOURCE_LANGUAGE}} {{PARITY_PARSER}}
-PORT_PARSER={{PARITY_PARSER}} {{INVENTORY_COMMAND}}
+{{INVENTORY_COMMAND}}
+{{AUDIT_COMMAND}}
 ```
 
-Lint and tests must pass before changing anything. Run the inventory gate
-and compare any drift with the **Where we are** block; recorded upstream drift
-may be the next feature to fix. Confirm the command uses the installed skill
-scripts and that its reported backend matches the ledger policy in `AGENTS.md`;
-inspect `.metadata.json` when regenerating manifests.
+Lint and tests must pass before changing anything. Run the inventory and audit
+gates and compare any drift with the **Where we are** block; recorded upstream
+drift may be the next feature to fix. Confirm the gates call the installed
+`porting-parity` workflow (the `porting` CLI against `porting.json`), never a
+copied implementation.
 
 ## 4. Pick the next feature
 
@@ -75,8 +74,7 @@ Historical counts and next steps must be labeled archived snapshots.
 Read only the linked pages needed for the current feature; do not read every
 archive at resume time or append long completed-feature narratives back to the
 entrypoint. Retrofit this layout when an existing plan is oversized rather than
-deleting its history. The canonical parity size gate is
-`python3 "${PARITY_SKILL_DIR}/scripts/check_parity_plan.py" . --plan {{PARITY_PLAN}}`.
+deleting its history. Check the budget with `wc -l -c {{PARITY_PLAN}}`.
 
 ## Environment notes (optional)
 

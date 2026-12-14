@@ -24,11 +24,11 @@ scope, or provide the path to an existing installation. For Codex user scope:
 gh skill install dsisnero/porting porting-parity --agent codex --scope user
 ```
 
-Keep the configured TSV workflow for a legacy repo until adoption is requested
-and the project has the required CLI capabilities and grammar. For a repo whose
-language is unsupported by its Porting bundle, keep using its supported parity
-workflow. Use existing installed Forge scripts for TSV compatibility and never
-copy them into a new Porting project.
+A legacy TSV repo is adopted through `porting-parity`: seed the SQLite store
+from the reviewed ledger with the documented import, then run baseline, audit
+and reconciliation. Do not keep a second parity workflow alive; if the language
+is unsupported by the project's Porting bundle, keep the repo's existing ledger
+and gates untouched and say so instead of recreating tooling.
 
 ## Parity roadmap context
 
@@ -109,11 +109,11 @@ to configure `porting.json`, generate a JSON baseline, seed the SQLite project
 store, and run the adoption gates. Use the skill's documented import to carry
 reviewed decisions from an existing TSV ledger.
 
-For a repo staying with its existing TSV workflow, use the installed
-`cross-language-crystal-parity` skill's bootstrap and project gates. Keep a
-curated `plans/parity.md` handoff with linked area checklists. Keep the entrypoint
-within 200 lines / 16,000 UTF-8 bytes and record selective reading in the
-resume instructions.
+A repo that still carries a TSV ledger is adopted by importing the reviewed
+decisions with `porting-parity`, then running its baseline, audit and
+reconciliation gates. Keep a curated `plans/parity.md` handoff with linked area
+checklists, within 200 lines / 16,000 UTF-8 bytes, and record selective reading
+in the resume instructions.
 
 ### 6. Verify setup
 
@@ -139,5 +139,4 @@ Initialization is complete when:
 
 - implementation work: `porting-to-crystal`
 - Porting inventory, audit, and drift review: `porting-parity`
-- existing TSV gates: `cross-language-crystal-parity`
 - dependency selection: `find-crystal-shards`

@@ -7,6 +7,16 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ## [Unreleased]
 
+### Removed
+
+- The `cross-language-crystal-parity` skill is retired. Parity discovery,
+  inventory, audit, drift review and completion now come from the external
+  `porting-parity` skill and the versioned `porting` CLI. `porting-to-crystal`,
+  `initialize-crystal-porting-project` and `crystal-forge-setup-project` route
+  parity work to that skill, document installing it, and describe adopting a
+  legacy TSV ledger through its import. The Chiasmus toolchain helper and
+  `scripts/verify_released_toolchain.py` are gone with the skill.
+
 ## [1.13.1] - 2026-12-01
 
 ### Fixed

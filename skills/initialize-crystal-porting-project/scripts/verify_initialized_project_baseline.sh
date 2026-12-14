@@ -148,11 +148,17 @@ require_pattern "$RESUMING" '(?i)where we are' "docs/resuming.md reads the 'Wher
 require_pattern "$RESUMING" '(?i)git status|git log' "docs/resuming.md checks the working tree"
 
 # The roadmap is the small resume entrypoint, not the full feature history.
-SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if python3 "${SCRIPT_DIR}/../../cross-language-crystal-parity/scripts/check_parity_plan.py" "${ROOT_DIR}"; then
-  pass "parity roadmap fits the live context budget"
+PLAN_FILE="${ROOT_DIR}/plans/parity.md"
+if [[ ! -f "$PLAN_FILE" ]]; then
+  pass "no parity roadmap to size-check"
 else
-  fail "parity roadmap is missing, unreadable or oversized; preserve detail in linked pages"
+  plan_lines="$(wc -l < "$PLAN_FILE" | tr -d ' ')"
+  plan_bytes="$(wc -c < "$PLAN_FILE" | tr -d ' ')"
+  if (( plan_lines <= 200 && plan_bytes <= 16000 )); then
+    pass "parity roadmap fits the live context budget (${plan_lines} lines, ${plan_bytes} bytes)"
+  else
+    fail "parity roadmap exceeds 200 lines / 16,000 bytes (${plan_lines} lines, ${plan_bytes} bytes); preserve detail in linked pages"
+  fi
 fi
 
 if [[ "$failures" -eq 0 ]]; then

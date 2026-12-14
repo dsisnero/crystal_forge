@@ -25,11 +25,11 @@ scope, or provide the path to an existing installation. For Codex user scope:
 gh skill install dsisnero/porting porting-parity --agent codex --scope user
 ```
 
-Keep the configured TSV workflow for a legacy repo until adoption is requested
-and the project has the required CLI capabilities and grammar. For a repo whose
-language is unsupported by its Porting bundle, keep using its supported parity
-workflow. Use existing installed Forge scripts for TSV compatibility and never
-copy them into a new Porting project.
+A legacy TSV repo is adopted through `porting-parity`: seed the SQLite store
+from the reviewed ledger with the documented import, then run baseline, audit
+and reconciliation. Do not keep a second parity workflow alive; if the language
+is unsupported by the project's Porting bundle, keep the repo's existing ledger
+and gates untouched and say so instead of recreating tooling.
 
 ## Parity roadmap context
 
@@ -47,7 +47,7 @@ when maintaining its plan; do not create a parity plan solely to use this skill.
   `initialize-crystal-porting-project`
 - Need inventory, reconciliation, or drift checks for a supported Porting
   project: `porting-parity`
-- Need to maintain an existing TSV ledger: `cross-language-crystal-parity`
+- Legacy TSV ledger: migrate it with `porting-parity`'s documented import
 - Need dependency selection:
   `find-crystal-shards`
 - Need to patch installed shard code under `lib/`:
@@ -110,8 +110,8 @@ actual upstream repository that owns the source under `vendor/`.
 
 For a Porting project, read the inventory and worklist through the CLI and
 record reviewed changes in the store. Keep the feature roadmap current where
-the repo uses one. For a legacy TSV project, follow
-`cross-language-crystal-parity` to maintain the repo’s existing plan and ledger.
+the repo uses one. A legacy TSV project is adopted through `porting-parity`;
+until then its existing plan and ledger stay authoritative.
 
 When a legacy repo has a generated parity bundle, use these priorities:
 
@@ -164,10 +164,9 @@ ameba src spec
 crystal spec
 ```
 
-For a Porting project, follow `porting-parity` for audit, reconciliation,
-verification evidence, completion, and export. For an existing TSV project,
-run its configured gates through the installed `cross-language-crystal-parity`
-scripts and check that completion results agree with the generated artifacts.
+Follow `porting-parity` for audit, reconciliation, verification evidence,
+completion, and export. A legacy TSV repo keeps its own gates until the reviewed
+import replaces them, and `porting-parity` records the same evidence.
 
 ## Completion
 
