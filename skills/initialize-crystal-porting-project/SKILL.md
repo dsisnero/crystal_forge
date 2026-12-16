@@ -24,11 +24,19 @@ scope, or provide the path to an existing installation. For Codex user scope:
 gh skill install dsisnero/porting porting-parity --agent codex --scope user
 ```
 
-A legacy TSV repo is adopted through `porting-parity`: seed the SQLite store
-from the reviewed ledger with the documented import, then run baseline, audit
-and reconciliation. Do not keep a second parity workflow alive; if the language
-is unsupported by the project's Porting bundle, keep the repo's existing ledger
-and gates untouched and say so instead of recreating tooling.
+For legacy TSV adoption, follow the canonical skill's import-repair workflow:
+first generate a baseline covering the full ledger scope, repair a temporary
+import, then verify a temporary SQLite store with audit, reconciliation and
+export. Keep the original ledger and gates authoritative until every legacy
+decision is accounted for and strict import completes. Import exit 0 or a green
+candidate audit alone does not prove that decisions transferred.
+
+Verify the selected binary supports the canonical skill's repair flags; updating
+a skill does not update an older cached CLI. Use its reviewed identity maps and
+persistent reports to track conflicts and untransferred rows. Do not guess among
+ambiguous identities or narrow scope to get a passing import. Keep detailed
+commands and map formats in `porting-parity`, not copied Forge parity code.
+If the language is unsupported, preserve the existing ledger and gates.
 
 ## Parity roadmap context
 
@@ -104,16 +112,17 @@ Do not replace useful local content wholesale; merge with it.
 
 ### 5. Bootstrap parity tracking
 
-For a new supported port or an explicit adoption, follow `porting-parity`
-to configure `porting.json`, generate a JSON baseline, seed the SQLite project
-store, and run the adoption gates. Use the skill's documented import to carry
-reviewed decisions from an existing TSV ledger.
+Follow `porting-parity` to configure `porting.json` and generate a full-scope
+JSON baseline. For an existing TSV, import its reviewed decisions into a
+separate manifest and finish the canonical repair/report loop before seeding
+a temporary SQLite store. Audit, reconcile, export and compare its decisions
+before adopting that store. A new port with no legacy ledger seeds directly
+from its fresh baseline. Keep the old ledger and gates active during adoption.
 
-A repo that still carries a TSV ledger is adopted by importing the reviewed
-decisions with `porting-parity`, then running its baseline, audit and
-reconciliation gates. Keep a curated `plans/parity.md` handoff with linked area
-checklists, within 200 lines / 16,000 UTF-8 bytes, and record selective reading
-in the resume instructions.
+Keep a curated `plans/parity.md` handoff with linked area checklists, within
+200 lines / 16,000 UTF-8 bytes, and record selective reading in the resume
+instructions. During adoption, record the repair report and reviewed map paths,
+input hashes, pending decision counts and the next unresolved conflict there.
 
 ### 6. Verify setup
 

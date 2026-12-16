@@ -7,6 +7,14 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ## [Unreleased]
 
+### Fixed
+
+- Porting, initialization and setup skills gate legacy adoption on complete
+  reviewed imports, preserving the original ledger and scope while conflicts
+  and untransferred decisions are repaired. Scaffolding templates record map
+  and report paths, input hashes and pending counts. Repair details remain in
+  the canonical `porting-parity` skill; verify the chosen CLI supports its flags.
+
 ## [1.14.0] - 2026-12-14
 
 ### Removed

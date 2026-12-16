@@ -46,6 +46,12 @@ are adopted by importing their reviewed decisions through `porting-parity`, and
 a repo whose language the Porting bundle does not support keeps its existing
 ledger and gates untouched.
 
+During adoption, keep the legacy ledger and gates active until the canonical
+skill's strict import and temporary-store checks complete. Its reviewed maps
+and persistent reports track conflicts and untransferred decisions; candidate
+audit success alone does not prove a complete migration. Verify repair-flag
+support in the selected binary before using them.
+
 ## Verification
 
 Requires Python 3 and Ruby. Markdown and shell linting additionally use

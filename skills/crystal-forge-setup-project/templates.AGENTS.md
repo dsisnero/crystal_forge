@@ -53,6 +53,12 @@ it for the active agent and scope:
 gh skill install dsisnero/porting porting-parity --agent codex --scope user
 ```
 
+During legacy adoption, follow the canonical skill's reviewed import and repair
+reports. Keep the old ledger and gates active until strict import is complete
+and the temporary store passes audit and export checks. Track report/map paths,
+input hashes and pending decisions in `{{PARITY_PLAN}}`; audit success alone
+does not prove that old decisions transferred.
+
 Gates:
 
 ```bash

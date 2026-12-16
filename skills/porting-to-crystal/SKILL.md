@@ -25,11 +25,19 @@ scope, or provide the path to an existing installation. For Codex user scope:
 gh skill install dsisnero/porting porting-parity --agent codex --scope user
 ```
 
-A legacy TSV repo is adopted through `porting-parity`: seed the SQLite store
-from the reviewed ledger with the documented import, then run baseline, audit
-and reconciliation. Do not keep a second parity workflow alive; if the language
-is unsupported by the project's Porting bundle, keep the repo's existing ledger
-and gates untouched and say so instead of recreating tooling.
+For legacy TSV adoption, follow the canonical skill's import-repair workflow:
+first generate a baseline covering the full ledger scope, repair a temporary
+import, then verify a temporary SQLite store with audit, reconciliation and
+export. Keep the original ledger and gates authoritative until every legacy
+decision is accounted for and strict import completes. Import exit 0 or a green
+candidate audit alone does not prove that decisions transferred.
+
+Verify the selected binary supports the canonical skill's repair flags; updating
+a skill does not update an older cached CLI. Use its reviewed identity maps and
+persistent reports to track conflicts and untransferred rows. Do not guess among
+ambiguous identities or narrow scope to get a passing import. Keep detailed
+commands and map formats in `porting-parity`, not copied Forge parity code.
+If the language is unsupported, preserve the existing ledger and gates.
 
 ## Parity roadmap context
 

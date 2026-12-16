@@ -48,6 +48,11 @@ drift may be the next feature to fix. Confirm the gates call the installed
 `porting-parity` workflow (the `porting` CLI against `porting.json`), never a
 copied implementation.
 
+If adoption is in progress, resume the canonical skill's import-repair loop
+from the recorded report and reviewed map. Check the input hashes and pending
+decisions before retrying the complete original input. Keep the old ledger and
+gates active until strict import and temporary-store checks complete.
+
 ## 4. Pick the next feature
 
 Take the first unchecked item in the **Next up** list (or the next `[ ]` item in
