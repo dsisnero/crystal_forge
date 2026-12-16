@@ -7,6 +7,8 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-16
+
 ### Fixed
 
 - Porting, initialization and setup skills gate legacy adoption on complete
