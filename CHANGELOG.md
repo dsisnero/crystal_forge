@@ -7,6 +7,8 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-23
+
 ### Added
 
 - `crystal-forge-setup-project` now ships `scripts/parity_workflow.rb`, a
@@ -18,11 +20,19 @@ are included — internal refactors, test updates, and CI changes are omitted.
 - `scripts/install_porting_parity.rb` installs or updates the
   `dsisnero/porting` `porting-parity` skill via `gh skill`, resolves the
   verified `porting` CLI, and verifies the required capabilities.
+
+### Changed
+
 - Setup and initialization templates now document the Porting JSON baseline +
   SQLite store workflow, the deterministic marker, and the porting gates
   instead of legacy TSV ledgers. Legacy repositories ask the user before
   migrating and keep existing gates until strict import complete.
-
+- `initialize-crystal-porting-project`'s baseline verifier is now a
+  cross-platform Ruby script (no bash/rg) and checks the deterministic marker
+  and `porting.json`; all added/updated parity scripts are Ruby so they work on
+  every supported host. Porting-to-crystal and initialization skills route
+  through the Porting workflow and live references no longer name the retired
+  parity skill.
 
 ## [1.14.1] - 2026-12-16
 
