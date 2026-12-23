@@ -7,6 +7,23 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ## [Unreleased]
 
+### Added
+
+- `crystal-forge-setup-project` now ships `scripts/parity_workflow.rb`, a
+  deterministic detector and marker reader for the parity workflow recorded in
+  `AGENTS.md` (`<!-- crystal-forge: parity-workflow=porting-parity source=dsisnero/porting -->`).
+  It classifies a repository as `porting-parity`, `legacy-tsv` (requires
+  asking the user before migrating to `dsisnero/porting`), or `none`, and exits
+  with deterministic status codes so setup can proceed or ask the user.
+- `scripts/install_porting_parity.rb` installs or updates the
+  `dsisnero/porting` `porting-parity` skill via `gh skill`, resolves the
+  verified `porting` CLI, and verifies the required capabilities.
+- Setup and initialization templates now document the Porting JSON baseline +
+  SQLite store workflow, the deterministic marker, and the porting gates
+  instead of legacy TSV ledgers. Legacy repositories ask the user before
+  migrating and keep existing gates until strict import complete.
+
+
 ## [1.14.1] - 2026-12-16
 
 ### Fixed
@@ -21,7 +38,7 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ### Removed
 
-- The `cross-language-crystal-parity` skill is retired. Parity discovery,
+- The former Forge parity skill is retired. Parity discovery,
   inventory, audit, drift review and completion now come from the external
   `porting-parity` skill and the versioned `porting` CLI. `porting-to-crystal`,
   `initialize-crystal-porting-project` and `crystal-forge-setup-project` route
@@ -156,7 +173,7 @@ are included — internal refactors, test updates, and CI changes are omitted.
   authoritative (the `::` form passes `split(":")`), malformed symbol refs fail,
   and setting `PORT_CRYSTAL_SOURCE=src` additionally verifies that discovery
   emits the named Crystal symbol.
-- `cross-language-crystal-parity` documents the three `crystal_refs` forms, the
+- The former parity skill documented the three `crystal_refs` forms, the
   aggregate policy for many-to-one rows, the curated-kind gate, and a
   per-declaration vendor drift step alongside the existing facts-level one.
 
@@ -193,7 +210,7 @@ are included — internal refactors, test updates, and CI changes are omitted.
 
 ### Changed
 
-- `cross-language-crystal-parity`'s invariants state both rules, with the
+- The former parity skill's invariants stated both rules, with the
   measured cost of ignoring them (a v0.42-keyed ledger targeting v0.43 had 2,362
   stale and 2,188 absent rows — 39% still matched), and the drift checks are
   described as gates rather than release-time chores.
@@ -209,11 +226,11 @@ are included — internal refactors, test updates, and CI changes are omitted.
 - Portable `AGENTS.md` template (`templates.AGENTS.md`) and `docs/resuming.md`
   template (`templates.resuming.md`) for any porting repo, with per-repo
   placeholders for the upstream pin, vendor path, gates, and plan paths.
-- `templates/parity_plan.md` in `cross-language-crystal-parity`, including the
+- `templates/parity_plan.md` in the former parity skill, including the
   **Where we are** resume block.
 - Resume contract shared by `crystal-forge-setup-project`,
   `initialize-crystal-porting-project`, `porting-to-crystal`, and
-  `cross-language-crystal-parity`: entrypoint structure, session start/end
+  the former parity skill: entrypoint structure, session start/end
   steps, plan refresh, and atomic per-feature commits.
 
 ### Changed
@@ -260,19 +277,19 @@ are included — internal refactors, test updates, and CI changes are omitted.
 - **Crystal project and porting skills**: Compressed setup, initialization,
   performance, shard-patching, dependency-selection, and porting workflows into
   shorter operational guides with the same core constraints.
-- **cross-language-crystal-parity**: Consolidated parity-plan guidance into a
+- **Former parity skill**: Consolidated parity-plan guidance into a
   smaller workflow centered on curated `plans/parity.md`, manifest ownership,
   and adversarial signoff.
 
 ### Fixed
-- **cross-language-crystal-parity references**: Corrected supporting guidance
+- **Former parity skill references**: Corrected supporting guidance
   to consistently refer to `plans/parity.md` instead of the older repo-root
   `parity.md` path.
 
 ## [1.3.0] — 2026-05-25
 
 ### Changed
-- **cross-language-crystal-parity**: Refined parity.md policies with granular
+- **Former parity skill**: Refined parity.md policies with granular
   red-green TDD cycles, upstream source/test reading requirements, and
   small-commit checkpoint discipline for feature-level parity tracking.
 - **porting-to-crystal**: Aligned porting loop with parity.md feature-level

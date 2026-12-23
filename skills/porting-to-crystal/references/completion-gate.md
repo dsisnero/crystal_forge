@@ -72,7 +72,7 @@ git clean -ndX
 Run and pass:
 
 ```bash
-/Users/dominic/.agents/skills/crystal_forge/skills/initialize-crystal-porting-project/scripts/verify_initialized_project_baseline.sh <project_root>
+ruby /Users/dominic/.agents/skills/crystal_forge/skills/initialize-crystal-porting-project/scripts/verify_initialized_project_baseline.rb <project_root>
 ```
 
 This verifies deterministic setup outputs for `Makefile`, `.ameba.yml`,

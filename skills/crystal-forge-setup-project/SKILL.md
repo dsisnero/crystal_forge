@@ -40,6 +40,57 @@ ambiguous identities or narrow scope to get a passing import. Keep detailed
 commands and map formats in `porting-parity`, not copied Forge parity code.
 If the language is unsupported, preserve the existing ledger and gates.
 
+## Detect and migrate a repo's parity workflow
+
+Never guess whether an existing repository is a Porting project or silently
+rewrite its ledger. Run the deterministic detector from this skill before
+changing parity files:
+
+```bash
+ruby "$SKILL_DIR/scripts/parity_workflow.rb" --root "$PWD" --json
+```
+
+The marker is a deterministic line in `AGENTS.md` (or `CLAUDE.md`):
+
+```html
+<!-- crystal-forge: parity-workflow=porting-parity source=dsisnero/porting -->
+```
+
+The script reads the marker first, then `porting.json`/baseline artifacts and
+legacy TSV parity signals. Use its exit status and JSON `next_action`:
+
+- **exit 0, `workflow: porting-parity`**: proceed with the Porting gates. If the
+  marker is missing (`next_action: write-marker`), confirm `porting.json` and
+  the committed baseline first, then write it with
+  `ruby "$SKILL_DIR/scripts/parity_workflow.rb" --root "$PWD" --write-marker`.
+  Refresh the marker when migrating; never write it on an un-migrated repo.
+- **exit 10, `workflow: legacy-tsv`**: stop and **ask the user** whether to
+  migrate the legacy parity workflow to `dsisnero/porting` (`porting-parity`).
+  If approved, follow `porting-parity`'s strict import-repair workflow (baseline
+  covering full ledger scope, reviewed identity map, persistent report,
+  `--require-complete`, temporary store audit/reconcile/export, then live store)
+  and only then add the marker. If declined, keep the existing ledger and gates
+  untouched and do not add a Porting marker.
+- **exit 11, `workflow: unknown-parity` / `none`**: ask the user whether the
+  repository is a porting project. If yes, configure it through `porting-parity`
+  and then write the marker; if no, keep only the general resume scaffolding
+  (do not create a parity plan just for setup).
+
+Keep installation and updates of the portable skill scripts explicit and easy:
+use the companion helper in this skill (it installs or updates `porting-parity`,
+resolves the verified CLI, and checks the required capabilities):
+
+```bash
+ruby skills/crystal-forge-setup-project/scripts/install_porting_parity.rb \
+  --agent opencode --scope user          # install
+ruby skills/crystal-forge-setup-project/scripts/install_porting_parity.rb --update
+ruby skills/crystal-forge-setup-project/scripts/install_porting_parity.rb --check-only
+```
+
+When a repo's `AGENTS.md` already has the Porting marker, the detector must
+agree with `porting.json`; treat a missing `porting.json` or conflicting marker
+as an issue to resolve before editing parity files.
+
 ## Parity roadmap context
 
 When this repo uses `plans/parity.md` (or a configured equivalent), inspect its
@@ -54,8 +105,10 @@ when maintaining its plan; do not create a parity plan solely to use this skill.
 
 ### 1. Inspect before editing
 
-Check which of these already exist and reuse real project commands instead of
-inventing generic ones:
+Run the parity detector above first when the repo has a vendored upstream or
+parity files, and ask the user before migrating any legacy parity workflow.
+Then check which of these already exist and reuse real project commands instead
+of inventing generic ones:
 
 - `CLAUDE.md`
 - `AGENTS.md`
@@ -108,20 +161,23 @@ state without reading git history:
 
 For a Porting project, adapt the templates so **Parity tooling** in
 `AGENTS.md` and the preflight in `docs/resuming.md` follow `porting-parity`.
-Use the installed skill's resolver and the project's `porting.json`. Record the
-CLI capabilities, inventory, audit, and reconciliation gates that the project
-uses. Replace the template's TSV commands, artifact paths, and parser checks
-with the JSON baseline and SQLite store workflow. During adoption, record the
-repair report and reviewed map paths, input hashes and pending decision counts
-in the resume handoff. Treat strict import completion as a gate for switching
-ledgers; a passing candidate audit is insufficient.
+Include the deterministic marker line in `AGENTS.md` (the template carries it),
+use the installed skill's resolver and the project's `porting.json`, and record
+the CLI capabilities, inventory, audit, reconciliation and export commands that
+the project uses. Replace any legacy TSV commands, artifact paths, and parser
+checks with the JSON baseline and SQLite store workflow. During adoption, record
+the repair report and reviewed map paths, input hashes and pending decision
+counts in the resume handoff. Treat strict import completion as a gate for
+switching ledgers; a passing candidate audit is insufficient.
 
-For an existing TSV project, keep its current ledger and gates while the
-reviewed `porting-parity` import replaces them; the templates describe the
-Porting workflow, so rewrite their **Parity tooling** section rather than
-reintroducing retired TSV scripts. Apply the resume template to porting repos
-and use the existing roadmap format. For a non-port repo, retain only the
-general resume steps, gates, and definition of done.
+For an existing legacy TSV project, ask the user first and keep its current
+ledger and gates while the reviewed `porting-parity` import replaces them; the
+templates describe the Porting workflow, so rewrite their **Parity tooling**
+section rather than reintroducing retired TSV scripts. Only add the Porting
+marker after the strict import and temporary-store checks complete. Apply the
+resume template to porting repos and use the existing roadmap format. For a
+non-port repo, retain only the general resume steps, gates, and definition of
+done.
 
 Keep the curated parity entrypoint within **200 lines / 16,000 UTF-8 bytes**.
 When retrofitting an oversized plan, preserve its live handoff and move detailed
@@ -149,8 +205,9 @@ project's values:
 | `{{SOURCE_LANGUAGE}}` | inventory language prefix | `rust` |
 | `{{PARITY_PLAN}}` | curated plan path | `plans/parity.md` |
 | `{{PARITY_PLAN_DIR}}` | linked plan/detail directory | `plans/parity` |
-| `{{INVENTORY_DIR}}` | ledger directory | `plans/inventory` |
-| `{{LINT_COMMAND}}` / `{{TEST_COMMAND}}` / `{{INVENTORY_COMMAND}}` / `{{AUDIT_COMMAND}}` | real gates | `make lint` / `make test` / `make inventory` / `porting audit …` |
+| `{{INVENTORY_DIR}}` | inventory directory (JSON baseline/scope, not a TSV ledger) | `plans/inventory` |
+| `{{LINT_COMMAND}}` / `{{TEST_COMMAND}}` | real local gates | `make lint` / `make test` |
+| `{{INVENTORY_COMMAND}}` / `{{AUDIT_COMMAND}}` / `{{RECONCILE_COMMAND}}` / `{{EXPORT_COMMAND}}` | real Porting CLI gates | `make porting-inventory` / `make porting-audit` / `make porting-reconcile` / `make porting-export` |
 | `{{INSTALL_HINT}}`, `{{UPDATE_HINT}}`, `{{FORMAT_HINT}}`, `{{LINT_HINT}}`, `{{TEST_HINT}}`, `{{CLEAN_HINT}}` | what each make target does | `shards install` |
 
 The `parity_plan.md` template also carries content placeholders
@@ -224,6 +281,10 @@ Confirm all of the following:
 7. No placeholder tokens (`{{...}}`) remain in `AGENTS.md`/`CLAUDE.md`.
 8. If a parity roadmap exists, it fits the 200-line / 16,000-byte budget, its
    moved links resolve, and resume instructions require selective reading.
-9. For a Porting project, the gates use the versioned CLI and the configured
-   store and export paths. A legacy TSV project keeps its own gates until the
-   reviewed import; the entrypoint never routes work to a retired parity skill.
+9. For a Porting project, the gates use the versioned `porting` CLI and the
+   configured SQLite store, JSON export and rules paths; the
+   `parity_workflow.rb` detector reports `porting-parity` (exit 0) and agrees
+   with the marker in `AGENTS.md`. A legacy TSV project keeps its own gates
+   until the user approves and completes the reviewed import; the entrypoint
+   never routes work to a retired parity skill, and the marker is not written
+   before strict adoption completes.

@@ -40,11 +40,17 @@ install it for the active agent. For Codex user scope:
 gh skill install dsisnero/porting porting-parity --agent codex --scope user
 ```
 
-This repository does not ship a parity skill of its own. The former
-`cross-language-crystal-parity` TSV workflow is retired: legacy TSV repositories
-are adopted by importing their reviewed decisions through `porting-parity`, and
-a repo whose language the Porting bundle does not support keeps its existing
-ledger and gates untouched.
+This repository does not ship a parity skill of its own; `dsisnero/porting`'s
+`porting-parity` skill is the only parity workflow. Legacy TSV repositories are
+adopted by importing their reviewed decisions through `porting-parity`, and a
+repo whose language the Porting bundle does not support keeps its existing
+ledger and gates untouched. `crystal-forge-setup-project` detects the workflow
+from the deterministic marker in `AGENTS.md`
+(`<!-- crystal-forge: parity-workflow=porting-parity source=dsisnero/porting -->`)
+and asks the user before migrating legacy repositories. Its
+`scripts/install_porting_parity.rb` installs/updates the skill and verifies the
+`porting` CLI capabilities; `scripts/parity_workflow.rb` reports the marker and
+next action.
 
 During adoption, keep the legacy ledger and gates active until the canonical
 skill's strict import and temporary-store checks complete. Its reviewed maps
@@ -60,6 +66,7 @@ Requires Python 3 and Ruby. Markdown and shell linting additionally use
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -v
 python3 scripts/sync_workspace_skills.py --check
+ruby skills/crystal-forge-setup-project/scripts/parity_workflow.rb --root . --json
 rumdl check skills
 shellcheck -S warning skills/*/scripts/*.sh
 git diff --check

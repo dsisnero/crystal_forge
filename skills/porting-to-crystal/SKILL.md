@@ -89,7 +89,14 @@ Before implementation:
 
 1. Confirm the source-of-truth checkout exists and is pinned.
 2. Confirm repo scaffolding is in place.
-3. Confirm the configured parity workflow and find its current ledger.
+3. Confirm the configured parity workflow and find its current ledger. Read the
+   deterministic marker in `AGENTS.md`
+   (`<!-- crystal-forge: parity-workflow=porting-parity source=dsisnero/porting -->`);
+   run `crystal-forge-setup-project/scripts/parity_workflow.rb --root "$PWD" --json`
+   to classify `porting-parity`, legacy TSV (ask the user before migrating to
+   `dsisnero/porting`), or none. Install/update the portable skill with
+   `crystal-forge-setup-project/scripts/install_porting_parity.rb` (`--update` or
+   `--check-only`).
 4. If upstream location is still ambiguous, stop and resolve it first.
 
 ## Porting loop

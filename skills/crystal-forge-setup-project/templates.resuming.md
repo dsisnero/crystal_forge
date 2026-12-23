@@ -3,25 +3,42 @@
 This is the first thing to read in a new session. It takes a few minutes to get
 back to a known-good state.
 
+## 0. Resolve the porting CLI
+
+```bash
+export SKILL_DIR="$HOME/.config/opencode/skills/porting-parity"
+export PORTING_BIN="$(sh "$SKILL_DIR/scripts/resolve.sh")"
+"$PORTING_BIN" capabilities
+```
+
+If the resolver cannot reach GitHub, a verified cached release binary may be
+used; the resolver still validates checksums against the release manifest.
+`native_discovery`, `typed_extraction`, `sqlite`, `typed_reconcile` and
+`process_verification` must be `true`.
+
 ## 1. Read where we are
 
 - `{{PARITY_PLAN}}` — start at the **Where we are** block. It names the current
-  focus, the ordered "Next up" list, per-area chunk status, and any scoping
-  notes or gotchas, plus the last commit and current gate results. Do not
-  re-derive state from git history. Inspect its size before a full read, then
+  focus, the ordered "Next up" list, and the last commit and gate results. Do
+  not re-derive state from git history. Inspect its size before a full read, then
   follow only the current area checklist and references relevant to this task.
-- `{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_port_inventory.tsv` — the per-symbol
-  ledger (status + `crystal_refs`), keyed to the baseline in its own leading
-  `# baseline=` comment and re-based when the target release changes; the
-  per-release history is `{{INVENTORY_DIR}}/v<NN>_delta_triage.tsv`. Run
-  `{{INVENTORY_COMMAND}}` before trusting it: it fails on a stale row and on a
-  `crystal_refs` file that no longer exists. Use it to see what is left inside
-  the current chunk:
+- The live ledger is the SQLite store at `plans/project/` (gitignored);
+  `{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_baseline.json` is the committed seed
+  and reviewable export, and `porting.json` holds the roots and planning scope.
+  Read the ledger through the CLI, never by editing the export:
 
   ```bash
-  awk -F '\t' '!/^#/ && NF {print $3}' \
-    {{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_port_inventory.tsv | sort | uniq -c
+  "$PORTING_BIN" inventory --config porting.json
+  "$PORTING_BIN" worklist --config porting.json --limit 20
   ```
+
+Fresh clone only (the store is ignored in Git): create `temp/init.json` with
+`{"version":1,"store":"project","seed":"{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_baseline.json"}`
+and run:
+
+```bash
+"$PORTING_BIN" initialize --config porting.json --request temp/init.json
+```
 
 ## 2. Confirm the working tree
 
@@ -40,13 +57,21 @@ atomically. If the tree is dirty, finish or stash before starting.
 {{TEST_COMMAND}}
 {{INVENTORY_COMMAND}}
 {{AUDIT_COMMAND}}
+{{RECONCILE_COMMAND}}
 ```
 
-Lint and tests must pass before changing anything. Run the inventory and audit
-gates and compare any drift with the **Where we are** block; recorded upstream
-drift may be the next feature to fix. Confirm the gates call the installed
-`porting-parity` workflow (the `porting` CLI against `porting.json`), never a
-copied implementation.
+Lint and tests must pass before changing anything. `audit` must exit 0; compare
+`reconcile --typed` status and diagnostics with the **Where we are** block.
+Recorded drift or pre-existing failures are the next work to address rather
+than something to ignore. Confirm the gates call the installed `porting-parity`
+workflow (the versioned `porting` CLI against `porting.json`), never a copied
+implementation.
+
+After any ledger change, export the manifest for review:
+
+```bash
+{{EXPORT_COMMAND}}
+```
 
 If adoption is in progress, resume the canonical skill's import-repair loop
 from the recorded report and reviewed map. Check the input hashes and pending
@@ -55,16 +80,19 @@ gates active until strict import and temporary-store checks complete.
 
 ## 4. Pick the next feature
 
-Take the first unchecked item in the **Next up** list (or the next `[ ]` item in
-the current phase). For each feature:
+Take the first unchecked item in the **Next up** list (or the next prioritized
+unit from `worklist`/`plan`). For each feature:
 
 1. Read the upstream source under `{{VENDOR_PATH}}` and the nearest upstream
    tests.
 2. Port the tests first (red → green); never weaken assertions.
-3. Satisfy the **Definition of done** in `AGENTS.md` (API, tests, gates,
-   inventory rows, `{{PARITY_PLAN}}` status + **Where we are** refresh,
+3. Record references/status with the CLI (`update` for `missing`,
+   `in_progress`, or `partial`; `complete` only with verification evidence when
+   completion is configured), then export the manifest.
+4. Satisfy the **Definition of done** in `AGENTS.md` (API, tests, gates,
+   ledger + export, `{{PARITY_PLAN}}` status + **Where we are** refresh,
    divergences).
-4. Commit atomically with the `port: ...` message format from `AGENTS.md`.
+5. Commit atomically with the `port: ...` message format from `AGENTS.md`.
 
 ## If the plan is split
 

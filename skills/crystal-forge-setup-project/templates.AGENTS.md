@@ -1,5 +1,7 @@
 # {{PROJECT_NAME}}
 
+<!-- crystal-forge: parity-workflow=porting-parity source=dsisnero/porting -->
+
 > **How to resume:** read `{{PARITY_PLAN}}` first and use its **Where we are**
 > block (current focus + ordered "Next up"), then run `{{LINT_COMMAND}}` and
 > `{{TEST_COMMAND}}`. Details: [docs/resuming.md](docs/resuming.md). Do not
@@ -44,31 +46,60 @@ targets, and keep the placeholder names above out of the file.
 ## Parity tooling
 
 Parity runs through the [`porting-parity` skill](https://github.com/dsisnero/porting/tree/main/skills/porting-parity)
-and the versioned `porting` CLI. `porting.json` names the roots and the SQLite
-project store; the JSON manifest under `{{INVENTORY_DIR}}/` is the seed and the
-reviewable export. If the skill is required and absent, ask the user to install
-it for the active agent and scope:
+and the versioned `porting` CLI. `porting.json` names the roots
+(`{{VENDOR_PATH}}` to `.`), the SQLite project store (`plans/project/`,
+gitignored), and the curated planning scope (inline or file-backed at
+`{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_scope.json`). The JSON manifest at
+`{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_baseline.json` is the seed and reviewable
+export; `plans/parity_rules.yml` holds normalization rules and generated
+reconcile snapshots live under `plans/generated/parity/{{SOURCE_LANGUAGE}}/`.
+
+Resolve the CLI from the installed skill (or set `PORTING_BIN` to a verified
+binary whose `capabilities` report `native_discovery`, `typed_extraction`,
+`sqlite`, `typed_reconcile` and `process_verification` as true):
 
 ```bash
-gh skill install dsisnero/porting porting-parity --agent codex --scope user
+export SKILL_DIR="$HOME/.config/opencode/skills/porting-parity"
+export PORTING_BIN="$(sh "$SKILL_DIR/scripts/resolve.sh")"
+"$PORTING_BIN" capabilities
 ```
 
-During legacy adoption, follow the canonical skill's reviewed import and repair
-reports. Keep the old ledger and gates active until strict import is complete
-and the temporary store passes audit and export checks. Track report/map paths,
-input hashes and pending decisions in `{{PARITY_PLAN}}`; audit success alone
-does not prove that old decisions transferred.
-
-Gates:
+Parity gates (run from the repository root):
 
 ```bash
 {{INVENTORY_COMMAND}}
 {{AUDIT_COMMAND}}
+{{RECONCILE_COMMAND}}
 ```
 
-Record the CLI capability list, the audit result and the store revision in the
-**Where we are** block. Never copy parity logic into this repository, and never
-run an older Forge parity workflow alongside it.
+After a workflow batch, export the ledger for review:
+
+```bash
+{{EXPORT_COMMAND}}
+```
+
+Fresh clone only (the store is ignored in Git): create `temp/init.json` with
+`{"version":1,"store":"project","seed":"{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_baseline.json"}`
+(or commit the equivalent request file) and run:
+
+```bash
+"$PORTING_BIN" initialize --config porting.json --request temp/init.json
+```
+
+Record the CLI capability list, audit result, reconcile status, and store
+revision in the **Where we are** block. Never copy parity logic into this
+repository, and never run an older TSV workflow alongside it; the legacy TSVs
+and copied scripts were retired after the reviewed migration. During legacy
+adoption, follow the canonical skill's reviewed import and repair reports; keep
+the old ledger and gates active until strict import is complete and the
+temporary store passes audit, reconciliation and export checks. Track
+report/map paths, input hashes and pending decisions in `{{PARITY_PLAN}}`; audit
+success alone does not prove that old decisions transferred. If the skill is
+required and absent, ask the user or install it:
+
+```bash
+gh skill install dsisnero/porting porting-parity --agent codex --scope user
+```
 
 ## Session continuity (read this first)
 
@@ -76,28 +107,27 @@ run an older Forge parity workflow alongside it.
 of every session:
 
 1. Read `{{PARITY_PLAN}}` and use its **Where we are** block to find the current
-   focus, the ordered "Next up" list, and per-area chunk status. Do not
-   re-derive state from git history. Follow only the current area's linked detail
-   and relevant references; do not load all history to resume.
+   focus and the ordered "Next up" list. Do not re-derive state from git
+   history. Follow only the current area's linked detail and relevant
+   references; do not load all history to resume.
 2. Skim `git log --oneline -10` and `git status` to confirm the working tree.
-3. Confirm the **Parity tooling** command uses the installed skill scripts
-   and the ledger's parser mode, then run `{{LINT_COMMAND}}`,
-   `{{TEST_COMMAND}}`, and `{{INVENTORY_COMMAND}}` before changes.
+3. Confirm `PORTING_BIN` resolves through the installed `porting-parity` skill,
+   then run `{{LINT_COMMAND}}`, `{{TEST_COMMAND}}`, and the porting gates
+   (`{{INVENTORY_COMMAND}}`, `{{AUDIT_COMMAND}}`, `{{RECONCILE_COMMAND}}`)
+   before changes.
 
 See [docs/resuming.md](docs/resuming.md) for the full resume checklist.
 
 ### Keeping `{{PARITY_PLAN}}` resumable
 
 - `{{PARITY_PLAN}}` starts with a **Where we are** block (`Current focus`,
-  `Next up`, chunk status by area). Keep it accurate after every feature.
+  `Next up`, gate results). Keep it accurate after every feature.
 - Work items are feature-sized (roughly one branch/commit). Per-symbol state
-  lives in `{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_port_inventory.tsv`, not in
-  the plan.
-- The ledger is a **current-state** artifact of the pinned baseline (say so in
-  its leading `# baseline=` comment). Re-base it when the target release
-  changes; never append across versions. Per-release history belongs in
-  `{{INVENTORY_DIR}}/v<NN>_delta_triage.tsv` — one file per release, never
-  edited afterwards.
+  lives in the SQLite store (`plans/project/`, ignored) and the reviewable
+  export `{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_baseline.json`, not in the plan.
+- The baseline manifest is a **current-state** artifact for the pinned baseline
+  (`{{UPSTREAM_REPO}} {{UPSTREAM_COMMIT}}`); re-base it with the skill's reviewed
+  `refresh`/`migrate` workflow instead of appending across versions.
 - Keep the live entrypoint within **200 lines / 16,000 UTF-8 bytes**; inspect
   size before a full read and check `wc -l -c {{PARITY_PLAN}}` after updates.
   It holds only the live handoff, next feature, gate counts and links.
@@ -114,19 +144,19 @@ See [docs/resuming.md](docs/resuming.md) for the full resume checklist.
 A feature is complete only when all of the following are true, and all of it
 must be committed as **one** atomic commit before starting the next feature:
 
-1. the API surface is implemented;
+1. the API surface is implemented and behavior matches `{{VENDOR_PATH}}`;
 2. upstream tests (or equivalent characterization specs) exist and pass;
-3. gates pass: `{{LINT_COMMAND}}`, `{{TEST_COMMAND}}`, and
-   `{{INVENTORY_COMMAND}}`;
-4. parity inventory rows for the feature are updated
-   (`{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_port_inventory.tsv`) and
-   `{{INVENTORY_COMMAND}}` passes — it checks every row against the pinned tree
-   *and* that each `crystal_refs` file still exists, which is the half that rots
-   when this repo's own files move;
+3. gates pass: `{{LINT_COMMAND}}`, `{{TEST_COMMAND}}`, and the porting gates
+   (`{{INVENTORY_COMMAND}}`, `{{AUDIT_COMMAND}}`, `{{RECONCILE_COMMAND}}`);
+4. parity ledger rows for the feature are updated through the Porting CLI
+   (`update`/`complete`; `export` refreshes
+   `{{INVENTORY_DIR}}/{{SOURCE_LANGUAGE}}_baseline.json`) and the porting gates
+   pass — `audit` checks every row against discovery *and* that each reference
+   path still exists;
 5. `{{PARITY_PLAN}}` status is updated and the **Where we are** block refreshed
    (current focus + next up);
-6. any intentional divergence is documented (in `{{PARITY_PLAN}}` and/or the
-   commit message).
+6. any intentional divergence is documented (row notes plus a `documentation`
+   reference; also in `{{PARITY_PLAN}}` and/or the commit message).
 
 ### Commit message
 

@@ -63,6 +63,24 @@ added as a git submodule and where the source-of-truth lives.
 
 ## Workflow
 
+### 0. Detect an existing parity workflow
+
+Before replacing any parity files, run the setup skill's deterministic detector
+and marker reader:
+
+```bash
+ruby "$SETUP_SKILL_DIR/scripts/parity_workflow.rb" --root "$PWD" --json
+```
+
+If it reports `legacy-tsv`, ask the user before migrating to
+`dsisnero/porting`; if approved follow `porting-parity`'s strict import-repair
+workflow and only then write the `AGENTS.md` marker
+`<!-- crystal-forge: parity-workflow=porting-parity source=dsisnero/porting -->`
+with `--write-marker`. Keep the old ledger and gates until strict import and
+temporary-store checks complete. Install or update the portable skill with
+`ruby crystal-forge-setup-project/scripts/install_porting_parity.rb` (add `--update`
+to update and `--check-only` to verify the CLI capabilities).
+
 ### 1. Add upstream checkout
 
 Prefer a git submodule:
@@ -129,7 +147,7 @@ input hashes, pending decision counts and the next unresolved conflict there.
 Run:
 
 ```bash
-./scripts/verify_initialized_project_baseline.sh <project_root>
+ruby "$SKILL_DIR/scripts/verify_initialized_project_baseline.rb" <project_root>
 ```
 
 ## Completion
@@ -140,8 +158,10 @@ Initialization is complete when:
 2. baseline quality gates are present
 3. README and the `AGENTS.md`/`CLAUDE.md` entrypoint document the source of truth
    and the resume workflow, and `docs/resuming.md` exists
-4. the configured inventory and its gates work, and `plans/parity.md` opens
-   with a **Where we are** block (see the Forge parity plan template)
+4. the configured Porting inventory, audit, reconcile and export gates work,
+   `AGENTS.md` carries the `crystal-forge: parity-workflow=porting-parity`
+   marker that `parity_workflow.rb` reports as `porting-parity`, and
+   `plans/parity.md` opens with a **Where we are** block
 5. the baseline verifier passes
 
 ## Route next
