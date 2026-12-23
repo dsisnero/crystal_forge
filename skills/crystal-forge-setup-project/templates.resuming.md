@@ -74,9 +74,10 @@ After any ledger change, export the manifest for review:
 ```
 
 If adoption is in progress, resume the canonical skill's import-repair loop
-from the recorded report and reviewed map. Check the input hashes and pending
-decisions before retrying the complete original input. Keep the old ledger and
-gates active until strict import and temporary-store checks complete.
+from the recorded report and reviewed map or reviewed TSV copy. Check the input
+hashes and pending decisions before retrying the complete original input. Keep
+the old ledger and gates active until strict import and temporary-store checks
+complete; retain the frozen original and reviewed copy only as provenance.
 
 ## 4. Pick the next feature
 

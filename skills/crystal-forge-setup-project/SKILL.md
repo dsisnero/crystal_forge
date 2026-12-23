@@ -36,9 +36,13 @@ candidate audit alone does not prove that decisions transferred.
 Verify the selected binary supports the canonical skill's repair flags; updating
 a skill does not update an older cached CLI. Use its reviewed identity maps and
 persistent reports to track conflicts and untransferred rows. Do not guess among
-ambiguous identities or narrow scope to get a passing import. Keep detailed
-commands and map formats in `porting-parity`, not copied Forge parity code.
-If the language is unsupported, preserve the existing ledger and gates.
+ambiguous identities or narrow scope to get a passing import. Keep the frozen
+legacy TSV as provenance; when one legacy row represents several same-name
+declarations (the report lists only `#occ:` candidates of one base ID), split
+that row into identical rows per exact baseline ID in a reviewed TSV copy and
+rerun the complete reviewed input. Keep detailed commands, map formats and
+repair recipes in `porting-parity`, not copied Forge parity code. If the
+language is unsupported, preserve the existing ledger and gates.
 
 ## Detect and migrate a repo's parity workflow
 
@@ -67,10 +71,11 @@ legacy TSV parity signals. Use its exit status and JSON `next_action`:
 - **exit 10, `workflow: legacy-tsv`**: stop and **ask the user** whether to
   migrate the legacy parity workflow to `dsisnero/porting` (`porting-parity`).
   If approved, follow `porting-parity`'s strict import-repair workflow (baseline
-  covering full ledger scope, reviewed identity map, persistent report,
-  `--require-complete`, temporary store audit/reconcile/export, then live store)
-  and only then add the marker. If declined, keep the existing ledger and gates
-  untouched and do not add a Porting marker.
+  covering full ledger scope, reviewed identity map or reviewed TSV copy,
+  persistent report, `--require-complete`, temporary store
+  audit/reconcile/export, then live store) and only then add the marker. If
+  declined, keep the existing ledger and gates untouched and do not add a
+  Porting marker.
 - **exit 11, `workflow: unknown-parity` / `none`**: ask the user whether the
   repository is a porting project. If yes, configure it through `porting-parity`
   and then write the marker; if no, keep only the general resume scaffolding

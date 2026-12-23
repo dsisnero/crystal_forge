@@ -109,12 +109,20 @@ def porting_config(root)
   return nil unless path.file?
   parsed = JSON.parse(path.read)
   return nil unless parsed.is_a?(Hash)
+  seed = parsed.dig("workflow", "planning", "seed")
+  if (seed.nil? || seed.to_s.empty?) && (init = root.join("plans/porting_init.json")).file?
+    init_parsed = JSON.parse(init.read) rescue nil
+    if init_parsed.is_a?(Hash)
+      candidate = init_parsed["seed"]
+      seed = candidate if candidate.is_a?(String) && !candidate.empty?
+    end
+  end
   {
     "path" => "porting.json",
     "source_root" => parsed["source_root"],
     "target_root" => parsed["target_root"],
     "inventory" => parsed["inventory"],
-    "seed" => parsed.dig("workflow", "planning", "seed")
+    "seed" => seed
   }
 rescue JSON::ParseError
   { "path" => "porting.json", "invalid" => true }

@@ -89,13 +89,15 @@ Fresh clone only (the store is ignored in Git): create `temp/init.json` with
 Record the CLI capability list, audit result, reconcile status, and store
 revision in the **Where we are** block. Never copy parity logic into this
 repository, and never run an older TSV workflow alongside it; the legacy TSVs
-and copied scripts were retired after the reviewed migration. During legacy
-adoption, follow the canonical skill's reviewed import and repair reports; keep
-the old ledger and gates active until strict import is complete and the
-temporary store passes audit, reconciliation and export checks. Track
-report/map paths, input hashes and pending decisions in `{{PARITY_PLAN}}`; audit
-success alone does not prove that old decisions transferred. If the skill is
-required and absent, ask the user or install it:
+and copied scripts were retired after the reviewed migration. Keep the frozen
+legacy ledger (and any reviewed TSV copy used to split collapsed multi-declaration
+rows) only as provenance, never as a gate input. During legacy adoption, follow
+the canonical skill's reviewed import and repair reports; keep the old ledger
+and gates active until strict import is complete and the temporary store passes
+audit, reconciliation and export checks. Track report/map/reviewed-copy paths,
+input hashes and pending decisions in `{{PARITY_PLAN}}`; audit success alone
+does not prove that old decisions transferred. If the skill is required and
+absent, ask the user or install it:
 
 ```bash
 gh skill install dsisnero/porting porting-parity --agent codex --scope user
